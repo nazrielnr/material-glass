@@ -1,0 +1,5 @@
+<resources>
+    <color name="icon_background">#3B5BDB</color>
+    <!-- The same as the theme's background, so the splash and the first frame match. -->
+    <color name="window">#F1F5F9</color>
+</resources>

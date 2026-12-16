@@ -1,0 +1,94 @@
+# Material components and their Apple forms
+
+Keep the Material component's job, colours, semantics and press behaviour; give floating ones a glass body. Kit names are in `glass/` (floating) and `ui/` (content).
+
+| Material | Use | Where |
+|---|---|---|
+| Button, filled tonal, outlined | `SoftButton` (Material `Button` with `ButtonDefaults.shapes()` and a rim) | ui |
+| Toggle button, button group | M3 `ToggleButton`; `ButtonGroup` with `Modifier.animateWidth` | M3 |
+| Icon button | `SoftIconButton`; floating: `GlassIconButton` | ui / glass |
+| FAB, extended FAB | `LiquidFab` (tinted glass) | glass |
+| FAB menu | `LiquidFab` + `LiquidMenu` | glass |
+| Split button | `SoftButton` + chevron `SoftIconButton` opening `LiquidMenu` | both |
+| Segmented button, tab row | `GlassSegmented` | ui |
+| Floating toolbar | `LiquidToolbar` | glass |
+| Navigation bar | `LiquidTabBar` (labels or icons only) | glass |
+| Navigation bar, folding on scroll | `LiquidMinimizingTabBar` | glass |
+| Controls that change shape or split | `LiquidMorph` + `MorphBody` | glass |
+| Navigation rail | `LiquidRail` (`RailStyle.Icons` / `Labelled`) | glass |
+| Navigation drawer | `LiquidSidebar` | glass |
+| Top app bar | large title, no bar background; one action is a `GlassIconButton`, two or more are a `GlassButtonGroup` (split pill: round outside, 8 dp where they meet, 3 dp apart) | glass |
+| Search bar | `LiquidSearchField` | glass |
+| Bottom sheet | `LiquidSheet`. Draws its own header: grabber, `title` in the middle, a glass close button at the right; do not repeat the title in `content` | glass |
+| Alert dialog | `LiquidAlert` | glass |
+| Dropdown and exposed dropdown menu, tooltip | `LiquidMenu`. Rows: `LiquidMenuItem(text, icon, checked, destructive, subtitle, chevron)`, a press lights a capsule inset from the card; `LiquidMenuActions(listOf(MenuAction(label, icon, onClick)))` puts up to three side by side on top; `LiquidMenuDivider()` separates groups. `chevron` is only the mark: open the next menu yourself | glass |
+| Snackbar | `LiquidToast` (drops from the top) | glass |
+| (confirm among several actions) | `LiquidActionSheet` | glass |
+| Card, list item | `SoftCard`, `GroupedList` + `ListRow` | ui |
+| Carousel | `HorizontalMultiBrowseCarousel` + `PageDots` | M3 + ui |
+| Loading indicator, pull to refresh | M3 `LoadingIndicator`, `ContainedLoadingIndicator`, `PullToRefreshDefaults.LoadingIndicator` | M3 |
+| Linear and circular progress | M3 `LinearWavyProgressIndicator`, `CircularWavyProgressIndicator` | M3 |
+| Floating loading or download status | those indicators inside a glass card or capsule (`liquidGlass`, `GlassStyle.Frosted`) | glass |
+| Badge | `BadgedBox` + `Badge` unchanged | M3 |
+| Chips | M3 chips with `shape = CircleShape`, `border = softBorder()` | M3 |
+| Switch | `GlassSwitch` | ui |
+| Checkbox, radio button | `SelectMark` in a `ListRow`, or a trailing check for one-of-many | ui |
+| Slider | `GlassSlider` (`steps` as in Material). A range slider has no kit form: use M3 `RangeSlider`. | ui |
+| (small counts) | `Stepper` | ui |
+| Date picker / time picker | `GlassCalendar` / `WheelPicker` | ui |
+| Text field, secure field | `FormField` rows in a `GroupedList`; put the error text under the group | ui |
+
+## Swipeable places
+
+Tabs that are whole screens go in a `HorizontalPager`, inside the content the backdrop records. Give `LiquidTabBar` both links, or the pill and the pages drift apart:
+
+```kotlin
+LiquidTabBar(places, pager.currentPage, { scope.launch { pager.animateScrollToPage(it) } }, backdrop,
+    position = { pager.currentPage + pager.currentPageOffsetFraction },   // the pill rides the swipe
+    onDrag = { at -> pager.scrollToPage(at.roundToInt(), at - at.roundToInt()) })   // the pages ride a held pill
+```
+
+## Floating overlays
+
+A menu, alert, action sheet or banner must be drawn outside the content its backdrop records:
+
+```kotlin
+val overlays = remember { OverlayHost() }
+Box(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().glassBackdrop(backdrop, background)) {
+        CompositionLocalProvider(LocalOverlayHost provides overlays) { content() }
+    }
+    GlassOverlayLayer(overlays, backdrop)   // last
+}
+```
+
+Without a host, `LiquidMenu`, `LiquidAlert`, `LiquidActionSheet` and `LiquidToast` show nothing. A menu needs `Modifier.menuAnchor(anchor)` on its button. Pass the same kind of anchor to `LiquidAlert(anchor = …)` and `LiquidActionSheet(anchor = …)` and they grow out of the button that asked ([motion.md](motion.md), "Popups grow out of their button").
+
+## Glass that moves
+
+`Modifier.liquidGlass` samples when it draws. If a `graphicsLayer` around it moves or scales it, pass `moving = { progress.value }` so it samples again each frame.
+
+## Clear to tinted
+
+Provide `LocalGlassOpacity` (0 clear, 0.5 default, 1 tinted) from a user setting, as iOS 27 does. Kit tints go through `glassFill(color, baseAlpha)`.
+
+## Press morph
+`MaterialGlassTheme` uses `MotionScheme.expressive()`, which gives Material's morphs their bounce. Buttons and icon buttons pass `shapes`. A glass control takes its corner from `pressCorner(interactionSource, rest, pressed)` and gives it to `liquidGlass`, `clip` and `liquidTouch` alike. The expressive components need `@OptIn(ExperimentalMaterial3ExpressiveApi::class)`.
+
+## Press lens
+
+While a control is held, its thumb or pill lifts into the same glass droplet as the tab bar's. `glass/LiquidLens.kt` gives the parts:
+
+| Part | Use |
+| --- | --- |
+| `rememberLift(held)` | 0 to 1 on springs; a quick tap still lifts most of the way; read it while drawing |
+| `Modifier.lensSource(backdrop, under)` | records the control, backed by the colour of the surface it lies on |
+| `Modifier.lensSourceOver(backdrop, page)` | the same for a control floating over content: what lies past it is the page |
+| `LiquidLens(backdrop, lift) { size -> LensShape(rect) }` | draws the droplet, inside the same `Box` |
+| `LensPress(interactionSource, under, grow, show) { }` | a lens over a small control: a stepper key, a calendar day; `show` lifts it without a press |
+
+Used by `GlassSwitch` (also draggable), `GlassSlider`, `GlassSegmented` (hold and drag across), `Stepper`, `WheelPicker` and `GlassCalendar`. Buttons keep Material's shape morph instead. Checkbox and radio (`SelectMark`) only dip and spring back: a circle that small looks smeared inside a lens.
+
+Rules: the lens rises by its optics (`draw(lift = ...)` grows zoom, bend, rim and shade from nothing), never by fading, or a magnified copy shows twice over the control; a thumb the lens does not record is drawn above the lens, not under it, at the lens's own size, and thins as `1 - lift` (`thumbAlpha`); whatever else lies behind the control, such as a wheel's band, belongs inside `lensSource`; no ancestor may clip the control's bounds, or the lens is cut; give `lensSource` the colour of the surface the control lies on. Bars and segmented tracks use `GlassStyle.Droplet` and grow well past the control; sliders and the switch use `GlassStyle.Lens` changed so the bend sits at the rim: a slider `refraction = 2.2f, zoom = 1f`, the switch `refraction = 0.5f, zoom = 0.62f`, or its track floods the droplet. A lifted droplet keeps the colour of what it lies over: a faint edge and a soft shade only. No white ring, no milky wash, no rainbow. Its rim must reach past the bar: magnify the middle only and bend the rim outward, or the lens shows nothing but the bar and the background never appears in it. The resting active pill is solid `primary` with `onPrimary` ink; while lifted the ink turns `primary` (`LocalLensHeld`). Fade only the pill; lay the items out twice (own ink on the glass, `onPrimary` clipped to the pill) and drop the second copy once the pill is about half faded, so ink never fades through the colour of its ground. Over content, record the bar with `lensSourceOver(source, page)` so the part hanging outside shows the page. A thumb that fades must cast its shadow from the same `graphicsLayer` with `CompositingStrategy.ModulateAlpha`, or the shadow is cut off mid-fade.
+
+Follow a finger with `snapTo`, not with `animateTo` restarted from a `LaunchedEffect` keyed on the value: each restart begins at zero time, so the thumb stands still for as long as the finger keeps moving. `GlassSlider` snaps while dragged and springs only for a tap, a release or a change of step.
