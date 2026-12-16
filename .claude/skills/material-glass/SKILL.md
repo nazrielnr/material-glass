@@ -1,9 +1,9 @@
 ---
 name: material-glass
-description: Design and build Android UI in Jetpack Compose that takes Material 3 components and theming and gives them Apple-style Liquid Glass forms. Use when creating or restyling Compose screens, cards, lists, buttons, navigation bars, bottom sheets or transitions, or when the request mentions liquid glass, lens or refraction, AGSL shaders, progressive blur, Material You, iOS-like motion, or predictive back.
+description: Design and build Android UI in Jetpack Compose that takes Material 3 components and theming and gives them Apple-style Liquid Glass forms. Use when creating or restyling Compose screens, cards, lists, buttons, navigation bars, bottom sheets or transitions, or when the request mentions liquid glass, lens or refraction, AGSL shaders, progressive blur, Material You, iOS-like motion, or predictive back. Also for AI or assistant UI: a glowing prompt bar, voice pop-up, generate button, thinking and status states, or rolling text.
 compatibility: Jetpack Compose with material3 1.5.0 (compileSdk 37.2, AGP 9.5, Gradle 9.9). Liquid glass and progressive blur shaders need Android 13 (API 33); older versions get translucent fills.
 metadata:
-  version: "2.1"
+  version: "2.2"
 ---
 
 # Material Glass
@@ -49,7 +49,7 @@ Box(Modifier.fillMaxSize()) {
 ## Workflow
 
 1. Sort every element of the screen into the three layers above.
-2. Copy the kit into the project: `python scripts/install-kit.py <java-source-root> <base.package>` (run from this skill's folder). It writes `glass/`, `motion/`, `theme/`, `ui/` and the font in `res/font/`.
+2. Copy the kit into the project: `python scripts/install-kit.py <java-source-root> <base.package>` (run from this skill's folder). It writes `glass/`, `motion/`, `theme/`, `ui/`, `energy/` and the font in `res/font/`.
 3. Set the manifest flag `android:enableOnBackInvokedCallback="true"` and call `enableEdgeToEdge()`.
 4. Wrap the app in `MaterialGlassTheme`, build content from the kit and Material 3, add glass last. Menus, alerts and banners need an `OverlayHost` on the screen ([references/components.md](references/components.md)).
 5. Check the list below on a device or emulator, in light and dark.
@@ -61,6 +61,7 @@ Box(Modifier.fillMaxSize()) {
 - Blur under bars: [references/progressive-blur.md](references/progressive-blur.md)
 - Springs, push, modal, sheet, predictive back, touch response: [references/motion.md](references/motion.md)
 - Each Material component and its Apple form: [references/components.md](references/components.md)
+- AI and assistant screens (prompt bar, voice, glow, rolling text): [references/energy.md](references/energy.md)
 - Versions and build setup: [references/setup.md](references/setup.md)
 
 ## Check before calling it done

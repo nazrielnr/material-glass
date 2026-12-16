@@ -49,6 +49,7 @@ import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Checklist
@@ -92,7 +93,8 @@ private val Categories = listOf(
     Entry("communication", "Communication", "Loading, progress, badge, banner", Icons.Rounded.Notifications, Color(0xFFF59E0B)),
     Entry("navigation", "Navigation", "Tab bar, rail, sidebar, search", Icons.Rounded.Explore, Color(0xFF8B5CF6)),
     Entry("selection", "Selection", "Switch, slider, chip, menu, tanggal", Icons.Rounded.Checklist, Color(0xFFF43F5E)),
-    Entry("inputs", "Text inputs", "Text field, secure field, refresh", Icons.Rounded.Keyboard, Color(0xFF06B6D4))
+    Entry("inputs", "Text inputs", "Text field, secure field, refresh", Icons.Rounded.Keyboard, Color(0xFF06B6D4)),
+    Entry("energy", "Energy", "Voice pop-up, prompt bar, tombol AI", Icons.Rounded.AutoAwesome, Color(0xFF3186FF))
 )
 
 /** The app's look, set from the menu on the home screen. */

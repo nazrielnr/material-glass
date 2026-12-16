@@ -38,6 +38,8 @@ Keep the Material component's job, colours, semantics and press behaviour; give 
 | Date picker / time picker | `GlassCalendar` / `WheelPicker` | ui |
 | Text field, secure field | `FormField` rows in a `GroupedList`; put the error text under the group | ui |
 
+Assistant and generative AI pieces (prompt bar, voice pop-up, glowing buttons) have their own kit in `energy/`: see [energy.md](energy.md).
+
 ## Swipeable places
 
 Tabs that are whole screens go in a `HorizontalPager`, inside the content the backdrop records. Give `LiquidTabBar` both links, or the pill and the pages drift apart:

@@ -17,6 +17,7 @@ fun PageScreen(key: String, navigator: Navigator) {
         "navigation" -> NavigationPage(back)
         "selection" -> SelectionPage(back)
         "inputs" -> InputsPage(back)
+        "energy" -> EnergyPage(back)
         "modal" -> GlassPage("Modal", back, modal = true) {
             Demo("Presentasi modal", "Untuk tugas yang berdiri sendiri. Tutup dengan X atau gesture back.") {
                 Text("Halaman ini naik dari bawah.")

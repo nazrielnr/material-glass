@@ -11,6 +11,6 @@ Tema dan komponen dasar dari Material 3, bentuk dan geraknya memakai Liquid Glas
 
 Skill otomatis terbaca Claude Code di folder ini. Untuk dipakai di project lain, salin folder `material-glass` ke `.claude/skills/` project tersebut, atau ke `~/.claude/skills/`.
 
-Kit di `assets/kit/` adalah salinan dari `glass/`, `motion/`, `theme/`, `ui/`, dan `res/font/` milik app. Kalau kode di app diubah, salin ulang ke sana.
+Kit di `assets/kit/` adalah salinan dari `glass/`, `motion/`, `theme/`, `ui/`, `energy/`, dan `res/font/` milik app. Kalau kode di app diubah, salin ulang ke sana.
 
 Untuk menilai kelancaran animasi, pakai build release: `.\gradlew.bat installRelease`.
