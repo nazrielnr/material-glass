@@ -1,5 +1,6 @@
 package com.materialglass.showcase.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -96,7 +97,7 @@ fun WheelPicker(
         Box(Modifier.lensSource(lens, scheme.surfaceContainer)) {
             Box(
                 Modifier.align(Alignment.Center).fillMaxWidth().height(Cell)
-                    .clip(CircleShape).background(scheme.surfaceContainerHigh)
+                    .clip(CircleShape).background(scheme.surfaceContainerHigh).border(softBorder(), CircleShape)
             )
             LazyColumn(
                 state = state,
@@ -169,6 +170,7 @@ fun GlassCalendar(selected: LocalDate, onSelect: (LocalDate) -> Unit, modifier: 
                                 Box(
                                     Modifier.size(36.dp).clip(CircleShape)
                                         .background(if (on) scheme.primary else scheme.surfaceContainer)
+                                        .border(softBorder(), CircleShape)
                                         .semantics { this.selected = on }
                                         .clickable(source, LocalIndication.current, role = Role.Button) { onSelect(date) },
                                     contentAlignment = Alignment.Center

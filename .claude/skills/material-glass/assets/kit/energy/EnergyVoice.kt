@@ -1,33 +1,33 @@
 package com.materialglass.showcase.energy
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
+import com.materialglass.showcase.glass.liquidTouch
+import com.materialglass.showcase.glass.liquidTug
+import com.materialglass.showcase.glass.rememberGlassBackdrop
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -52,15 +52,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.lerp as blend
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+import android.os.Build
+import android.view.RoundedCorner
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.layout.fillMaxSize
+import com.materialglass.showcase.glass.LiquidPopover
+import com.materialglass.showcase.glass.MenuAnchor
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 
@@ -71,7 +78,7 @@ enum class VoiceState { Idle, Speaking, Thinking, Answered }
 internal fun fakeVoice(now: Float) = abs(sin(now * 6.3f) * 0.6f + sin(now * 10.7f + 1.3f) * 0.4f)
 
 /**
- * The light along the bottom of a listening surface: it pulses when idle, gathers as a person speaks,
+ * The light round the edge of a listening surface: it pulses when idle, gathers as a person speaks,
  * drifts while processing and recedes once the answer is ready.
  */
 @Composable
@@ -87,12 +94,13 @@ fun EnergyListeningGlow(state: VoiceState, modifier: Modifier = Modifier) {
         val voice = fakeVoice(now)
         val breath = 0.5f + 0.5f * sin(now * 2f)
         with(paint) {
-            aurora(
-                shift = 0.82f + 0.05f * sin(now * 0.7f) + think * 0.12f * sin(now * 2.4f),
-                spread = 0.22f,
-                power = (0.6f + 0.12f * breath + speak * 0.35f) * (1f - done * 0.6f),
-                reach = 0.26f + 0.04f * breath + speak * (0.12f + voice * 0.18f) + think * 0.06f - done * 0.12f,
-                bowl = 1f
+            rim(
+                lamp = (Math.PI / 2).toFloat() + think * 2.6f * sin(now * 1.6f),
+                hue = 0.82f + 0.05f * sin(now * 0.7f) + think * 0.12f * sin(now * 2.4f),
+                spread = 0.5f + speak * 0.5f,
+                power = (0.75f + 0.12f * breath + speak * 0.3f) * (1f - done * 0.55f),
+                radius = 36.dp.toPx(),
+                depth = (3f + breath + speak * voice * 5f).dp.toPx()
             )
         }
     }
@@ -101,26 +109,50 @@ fun EnergyListeningGlow(state: VoiceState, modifier: Modifier = Modifier) {
 private const val QUESTION = "Kapan penerbanganku ke Fairbanks?"
 
 /**
- * The voice pop-up: a card that rises from the bottom, hears a question, says what it is doing and
- * answers. The conversation is simulated; no microphone is used. Place it over the page, filling it.
+ * The voice pop-up: a sheet that grows out of the button that opened it, hears a question, says what
+ * it is doing and answers, then folds back into the button. The conversation is simulated; no
+ * microphone is used. Give [anchor] to that button with Modifier.menuAnchor. It needs an overlay host,
+ * as menus do.
  */
 @Composable
-fun EnergyVoicePopup(visible: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
-    BackHandler(visible, onDismiss)
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        AnimatedVisibility(visible, enter = fadeIn(tween(220)), exit = fadeOut(tween(220))) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.36f)).pointerInput(Unit) { detectTapGestures { onDismiss() } })
+fun EnergyVoicePopup(visible: Boolean, anchor: MenuAnchor, onDismiss: () -> Unit) {
+    val voice = remember { mutableStateOf(VoiceState.Idle) }
+    LiquidPopover(
+        visible, anchor, onDismiss,
+        over = { shown -> EnergyScreenGlow(voice.value, shown) }
+    ) { VoiceCard(onDismiss) { voice.value = it } }
+}
+
+/**
+ * The glow round the screen while the assistant is there: on all sides at once, its corners rounded
+ * like the screen's own, swelling with the voice. [shown] is how present it is, read while drawing.
+ */
+@Composable
+fun EnergyScreenGlow(state: VoiceState, shown: () -> Float, modifier: Modifier = Modifier) {
+    val paint = rememberEnergyPaint()
+    val clock = rememberSeconds()
+    val view = LocalView.current
+    val speak by animateFloatAsState(if (state == VoiceState.Speaking) 1f else 0f, tween(500), label = "speak")
+    val done by animateFloatAsState(if (state == VoiceState.Answered) 1f else 0f, tween(900), label = "done")
+    // It arrives as a flare, wide and bright, and settles to its own width.
+    val flare = remember { Animatable(1f) }
+    LaunchedEffect(Unit) { flare.animateTo(0f, tween(900, easing = FastOutSlowInEasing)) }
+    Canvas(modifier.fillMaxSize()) {
+        val now = clock.floatValue
+        val corner = if (Build.VERSION.SDK_INT >= 31) {
+            view.rootWindowInsets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius?.toFloat()
+        } else {
+            null
         }
-        AnimatedVisibility(
-            visible,
-            enter = slideInVertically(spring(0.82f, 320f)) { it } + fadeIn(tween(180)),
-            exit = slideOutVertically(tween(260, easing = FastOutSlowInEasing)) { it } + fadeOut(tween(260))
-        ) { VoiceCard(onDismiss) }
+        val depth = 12.dp.toPx() + speak * fakeVoice(now) * 14.dp.toPx() + flare.value * 30.dp.toPx()
+        with(paint) {
+            halo(now, shown().coerceIn(0f, 1f) * (1f - done * 0.45f), corner?.takeIf { it > 0f } ?: 36.dp.toPx(), depth)
+        }
     }
 }
 
 @Composable
-private fun VoiceCard(onDismiss: () -> Unit) {
+private fun VoiceCard(onDismiss: () -> Unit, onState: (VoiceState) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     // 0 greeting, 1 hearing, 2 reviewing, 3 searching, 4 answer. [round] restarts the exchange.
     var step by remember { mutableIntStateOf(0) }
@@ -149,20 +181,10 @@ private fun VoiceCard(onDismiss: () -> Unit) {
         4 -> VoiceState.Answered
         else -> VoiceState.Thinking
     }
-    val shape = RoundedCornerShape(36.dp)
-    Box(
-        Modifier
-            .navigationBarsPadding()
-            .padding(10.dp)
-            .fillMaxWidth()
-            .clip(shape)
-            .background(scheme.surfaceContainerLow)
-            .pointerInput(Unit) { detectTapGestures { } }
-            .semantics { paneTitle = "Asisten suara" }
-    ) {
-        EnergyListeningGlow(state, Modifier.matchParentSize())
-        Column(
-            Modifier.fillMaxWidth().animateContentSize(spring(0.85f, 380f)).padding(20.dp),
+    SideEffect { onState(state) }
+    Box(Modifier.fillMaxWidth().semantics { paneTitle = "Asisten suara" }) {
+    Column(
+            Modifier.fillMaxWidth().animateContentSize(EnergySpring.snappy()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -170,7 +192,8 @@ private fun VoiceCard(onDismiss: () -> Unit) {
                 AnimatedContent(
                     if (step == 3) 2 else step.coerceAtMost(4),
                     transitionSpec = {
-                        (fadeIn(tween(360, 140)) + slideInVertically(tween(420, 140)) { it / 10 }) togetherWith fadeOut(tween(220))
+                        (fadeIn(tween(300, 90)) + scaleIn(EnergySpring.bouncy(), 0.86f) + slideInVertically(EnergySpring.snappy()) { it / 8 }) togetherWith
+                            (fadeOut(tween(200)) + scaleOut(EnergySpring.smooth(), 0.92f))
                     },
                     label = "exchange"
                 ) { at ->
@@ -192,12 +215,14 @@ private fun VoiceCard(onDismiss: () -> Unit) {
                             }
                             // The bubble widens as the words come in.
                             1 -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                                val bubble = RoundedCornerShape(22.dp, 22.dp, 7.dp, 22.dp)
                                 EnergyRevealText(
                                     QUESTION.split(" ").take(heard).joinToString(" ").ifEmpty { "…" },
                                     MaterialTheme.typography.bodyLarge,
                                     scheme.onSurface,
-                                    Modifier.clip(CircleShape).background(scheme.surfaceContainerHighest)
-                                        .animateContentSize(spring(0.9f, 500f)).padding(horizontal = 18.dp, vertical = 12.dp),
+                                    // It takes its words' size at once: a size trailing behind would cut them.
+                                    Modifier.energyFilm(bubble, colour = scheme.surfaceContainerHighest)
+                                        .padding(horizontal = 18.dp, vertical = 12.dp),
                                     perLetter = 24
                                 )
                             }
@@ -216,6 +241,7 @@ private fun VoiceCard(onDismiss: () -> Unit) {
                 RoundButton(Icons.Rounded.Close, "Tutup", onDismiss)
             }
         }
+        EnergyListeningGlow(state, Modifier.matchParentSize())
     }
 }
 
@@ -225,8 +251,9 @@ private fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     Box(
         Modifier
             .size(60.dp)
+            .liquidTouch()
+            .energyFilm(CircleShape, colour = scheme.surfaceContainerHighest)
             .clip(CircleShape)
-            .background(scheme.surfaceContainerLowest.copy(alpha = 0.88f))
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Icon(icon, label, tint = scheme.onSurface) }
@@ -241,7 +268,7 @@ fun EnergyVoiceBar(recording: Boolean, onToggle: () -> Unit, modifier: Modifier 
     val scheme = MaterialTheme.colorScheme
     val paint = rememberEnergyPaint()
     val clock = rememberSeconds()
-    val live by animateFloatAsState(if (recording) 1f else 0f, spring(0.8f, 200f), label = "live")
+    val live by animateFloatAsState(if (recording) 1f else 0f, EnergySpring.bouncy(), label = "live")
     // One sweep when recording starts: it blooms on the left, runs over the top and leaves on the right.
     val sweep = remember { Animatable(1f) }
     LaunchedEffect(recording) {
@@ -249,8 +276,11 @@ fun EnergyVoiceBar(recording: Boolean, onToggle: () -> Unit, modifier: Modifier 
         // Stopping part way lets the sweep run out rather than cutting it off.
         sweep.animateTo(1f, tween((1600 * (1f - sweep.value)).toInt(), easing = LinearEasing))
     }
-    Box(modifier.fillMaxWidth().height(96.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
+    val under = rememberGlassBackdrop()
+    val ground = energyGround(scheme.surfaceContainer)
+    Box(modifier.fillMaxWidth().height(96.dp).liquidTug(maxX = 8.dp, maxY = 6.dp), contentAlignment = Alignment.Center) {
+        // Under the glass: the sweep, and the colour the voice stirs up.
+        Canvas(Modifier.matchParentSize().energyUnder(under, ground)) {
             val now = clock.floatValue
             val inset = 16.dp.toPx()
             val tall = 60.dp.toPx()
@@ -262,6 +292,7 @@ fun EnergyVoiceBar(recording: Boolean, onToggle: () -> Unit, modifier: Modifier 
                 tail = -0.1f + 0.62f * ramp(s, 0.25f, 1f),
                 head = 0.08f + 0.5f * ramp(s, 0f, 0.85f)
             )
+            glassBed(capsule, tall / 2, ground)
             with(paint) {
                 comet(
                     capsule, light.at, light.ahead, light.behind,
@@ -270,7 +301,26 @@ fun EnergyVoiceBar(recording: Boolean, onToggle: () -> Unit, modifier: Modifier 
                     soft = 1.5f
                 )
             }
-            drawRoundRect(scheme.surfaceContainerHigh, capsule.topLeft, capsule.size, CornerRadius(tall / 2))
+        }
+        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(60.dp).energyGlass(under, 30.dp, MeltBase, meltStyle()).clip(CircleShape).drawBehind {
+            val s = sweep.value
+            val light = Stretch(tail = -0.1f + 0.62f * ramp(s, 0.25f, 1f), head = 0.08f + 0.5f * ramp(s, 0f, 0.85f))
+            with(paint) {
+                comet(
+                    androidx.compose.ui.geometry.Rect(Offset.Zero, size), light.at, light.ahead, light.behind,
+                    hue = 0.04f + 0.34f * s,
+                    power = MeltPower * ramp(s, 0f, 0.25f) * (1f - ramp(s, 0.5f, 1f)),
+                    soft = 1.5f * MeltSpread
+                )
+            }
+        })
+        // The voice itself lies on the glass, sharp.
+        Canvas(Modifier.matchParentSize()) {
+            val now = clock.floatValue
+            val inset = 16.dp.toPx()
+            val tall = 60.dp.toPx()
+            val top = (size.height - tall) / 2
+            val capsule = androidx.compose.ui.geometry.Rect(Offset(inset, top), Size(size.width - inset * 2, tall))
             val start = capsule.left + 64.dp.toPx()
             val end = capsule.right - 64.dp.toPx()
             val step = 6.dp.toPx()
@@ -285,7 +335,7 @@ fun EnergyVoiceBar(recording: Boolean, onToggle: () -> Unit, modifier: Modifier 
                 val talk = live * loud * 30.dp.toPx() * (0.35f + 0.65f * abs(sin(now * 8f + i * 1.7f))) * (0.3f + 0.7f * fakeVoice(now + i * 0.05f))
                 val height = 3.dp.toPx() + talk
                 drawRoundRect(
-                    lerp(EnergyColor.Blue, EnergyColor.Violet, across),
+                    blend(EnergyColor.Blue, EnergyColor.Violet, across),
                     Offset(x - 1.5.dp.toPx(), size.height / 2 - height / 2),
                     Size(3.dp.toPx(), height),
                     CornerRadius(1.5.dp.toPx()),
@@ -299,16 +349,19 @@ fun EnergyVoiceBar(recording: Boolean, onToggle: () -> Unit, modifier: Modifier 
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                Modifier.size(40.dp).clip(CircleShape).background(scheme.surfaceContainerLowest)
+                Modifier.size(40.dp).liquidTouch().energyFilm(CircleShape, alpha = 0.8f).clip(CircleShape)
                     .clickable(role = Role.Button, onClickLabel = if (recording) "Berhenti" else "Mulai", onClick = onToggle),
                 contentAlignment = Alignment.Center
             ) {
-                if (recording) Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(scheme.onSurface))
-                else Icon(Icons.Rounded.Mic, "Mulai merekam", Modifier.size(20.dp), tint = scheme.onSurface)
+                EnergySymbol(
+                    if (recording) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                    if (recording) "Berhenti merekam" else "Mulai merekam",
+                    Modifier.size(20.dp), tint = scheme.onSurface
+                )
             }
             Box(
                 Modifier.size(40.dp).graphicsLayer { alpha = 0.4f + 0.6f * live.coerceIn(0f, 1f) }
-                    .clip(CircleShape).background(EnergyColor.Blue)
+                    .liquidTouch().energyFilm(CircleShape, colour = EnergyColor.Blue).clip(CircleShape)
                     .clickable(enabled = recording, role = Role.Button, onClick = onToggle),
                 contentAlignment = Alignment.Center
             ) { Icon(SendIcon, "Kirim", Modifier.size(20.dp), tint = Color.White) }

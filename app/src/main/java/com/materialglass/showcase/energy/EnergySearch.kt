@@ -1,5 +1,12 @@
 package com.materialglass.showcase.energy
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.util.lerp
+import com.materialglass.showcase.glass.GlassShape
+import com.materialglass.showcase.glass.GlassStyle
+import com.materialglass.showcase.glass.liquidGlassBodies
+import com.materialglass.showcase.glass.rememberGlassBackdrop
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
@@ -57,12 +64,14 @@ fun EnergyVisualSearch(modifier: Modifier = Modifier) {
         kotlinx.coroutines.delay(1200)
         status = "Aurora borealis"
     }
+    val picture = rememberGlassBackdrop()
+    val lensStyle = GlassStyle.Droplet
     Box(
         modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp))
             .clickable(role = Role.Button, onClickLabel = "Cari bagian gambar") { run++ },
         contentAlignment = Alignment.BottomCenter
     ) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().energyUnder(picture, Color(0xFF06181A))) {
             night()
             val middle = Offset(size.width / 2, size.height * 0.42f)
             val radius = size.height * 0.27f
@@ -91,8 +100,40 @@ fun EnergyVisualSearch(modifier: Modifier = Modifier) {
                 val dot = middle + Offset(cos(angle), sin(angle)) * radius
                 val faded = (1f - squared).coerceIn(0f, 1f)
                 drawCircle(Brush.radialGradient(listOf(Color.White, Color.Transparent), dot, 22.dp.toPx()), 22.dp.toPx(), dot, faded)
-                drawCircle(Color.White, 7.dp.toPx(), dot, faded)
+                drawCircle(Color.White, 5.dp.toPx(), dot, faded)
             }
+        }
+        // A drop of glass leads the ring, then spreads into a pane over what was circled.
+        Box(
+            Modifier.fillMaxSize().liquidGlassBodies(
+                picture,
+                lensStyle,
+                styleNow = {
+                    val k = frame.value.coerceIn(0f, 1f)
+                    lensStyle.copy(zoom = lerp(1.2f, 1.04f, k), refraction = lerp(lensStyle.refraction, 0.9f, k))
+                }
+            ) { area ->
+                val middle = Offset(area.width / 2, area.height * 0.42f)
+                val radius = area.height * 0.27f
+                val drawn = circle.value
+                val squared = frame.value
+                val angle = (-90f + drawn * 420f) * (Math.PI / 180f).toFloat()
+                // At rest it waits in the middle; circling, it rides the head of the ring.
+                val out = ramp(drawn, 0f, 0.15f)
+                val at = middle + Offset(cos(angle), sin(angle)) * (radius * out)
+                val size = lerp(38.dp.toPx(), 30.dp.toPx(), out)
+                val half = radius * (1.25f - 0.25f * squared)
+                val rect = Rect(
+                    lerp(at.x - size, middle.x - half * 1.15f, squared), lerp(at.y - size, middle.y - half, squared),
+                    lerp(at.x + size, middle.x + half * 1.15f, squared), lerp(at.y + size, middle.y + half, squared)
+                )
+                listOf(GlassShape(rect, lerp(size, 14.dp.toPx(), squared.coerceIn(0f, 1f)), Color.White.copy(alpha = 0.04f)))
+            }
+        )
+        Canvas(Modifier.fillMaxSize()) {
+            val middle = Offset(size.width / 2, size.height * 0.42f)
+            val radius = size.height * 0.27f
+            val squared = frame.value
             if (squared > 0f) {
                 val half = radius * (1.25f - 0.25f * squared)
                 val arm = 30.dp.toPx()
@@ -109,7 +150,9 @@ fun EnergyVisualSearch(modifier: Modifier = Modifier) {
                 }
             }
         }
-        EnergyStatusPill(status, Modifier.padding(bottom = 16.dp))
+        CompositionLocalProvider(LocalEnergyBackdrop provides picture) {
+            EnergyStatusPill(status, Modifier.padding(bottom = 16.dp))
+        }
     }
 }
 

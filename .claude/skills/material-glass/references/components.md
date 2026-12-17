@@ -21,6 +21,7 @@ Keep the Material component's job, colours, semantics and press behaviour; give 
 | Search bar | `LiquidSearchField` | glass |
 | Bottom sheet | `LiquidSheet`. Draws its own header: grabber, `title` in the middle, a glass close button at the right; do not repeat the title in `content` | glass |
 | Alert dialog | `LiquidAlert` | glass |
+| A custom sheet that grows out of a button | `LiquidPopover(visible, anchor, onDismiss)`: floats at the foot in the `LiquidSheet` colour; needs an `OverlayHost` | glass |
 | Dropdown and exposed dropdown menu, tooltip | `LiquidMenu`. Rows: `LiquidMenuItem(text, icon, checked, destructive, subtitle, chevron)`, a press lights a capsule inset from the card; `LiquidMenuActions(listOf(MenuAction(label, icon, onClick)))` puts up to three side by side on top; `LiquidMenuDivider()` separates groups. `chevron` is only the mark: open the next menu yourself | glass |
 | Snackbar | `LiquidToast` (drops from the top) | glass |
 | (confirm among several actions) | `LiquidActionSheet` | glass |
@@ -38,7 +39,7 @@ Keep the Material component's job, colours, semantics and press behaviour; give 
 | Date picker / time picker | `GlassCalendar` / `WheelPicker` | ui |
 | Text field, secure field | `FormField` rows in a `GroupedList`; put the error text under the group | ui |
 
-Assistant and generative AI pieces (prompt bar, voice pop-up, glowing buttons) have their own kit in `energy/`: see [energy.md](energy.md).
+Assistant and generative AI pieces (prompt bar, voice pop-up, voice panel, glowing buttons) have their own kit in `energy/`: see [energy.md](energy.md).
 
 ## Swipeable places
 

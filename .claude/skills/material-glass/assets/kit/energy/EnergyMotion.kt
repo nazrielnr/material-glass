@@ -1,5 +1,6 @@
 package com.materialglass.showcase.energy
 
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
@@ -132,7 +133,12 @@ fun EnergyRollText(text: String, style: TextStyle, color: Color, modifier: Modif
         // Nothing is clipped: a letter is gone by its own fading, never by an edge passing over it.
         transitionSpec = {
             (EnterTransition.None togetherWith ExitTransition.None) using
-                SizeTransform(clip = false) { _, _ -> tween(RollWidth, easing = FastOutSlowInEasing) }
+                SizeTransform(clip = false) { from, to ->
+                    // Widening starts at once, to make room. Narrowing waits for the old letters,
+                    // or they would be left standing outside whatever holds the line.
+                    if (to.width >= from.width) tween(RollWidth, easing = FastOutSlowInEasing)
+                    else tween(RollWidth, RollOut + RollOutSpread, FastOutSlowInEasing)
+                }
         },
         contentAlignment = Alignment.CenterStart,
         label = "roll"
@@ -146,8 +152,10 @@ fun EnergyRollText(text: String, style: TextStyle, color: Color, modifier: Modif
                 val at by transition.animateFloat(
                     {
                         // Letters leave quicker than they arrive, ahead of the width closing on them.
-                        if (targetState == EnterExitState.PostExit) tween(RollTime * 3 / 5, i * step / 2, FastOutSlowInEasing)
-                        else tween(RollTime, i * step, FastOutSlowInEasing)
+                        // At each place the old letter is gone before the new one shows, or the two
+                        // lines lie over each other, which on a dark ground reads as a smear.
+                        if (targetState == EnterExitState.PostExit) tween(RollOut, i * RollOutSpread / line.length.coerceAtLeast(1), FastOutSlowInEasing)
+                        else tween(RollTime, RollOut * 4 / 5 + i * step, FastOutSlowInEasing)
                     },
                     label = "letter"
                 ) {
@@ -175,12 +183,14 @@ fun EnergyRollText(text: String, style: TextStyle, color: Color, modifier: Modif
 }
 
 private const val RollTime = 340
-private const val RollWidth = 460
+private const val RollOut = 160
+private const val RollWidth = 360
+private const val RollOutSpread = 60
 private const val Spread = 240
 
 /** Leaving content goes out of focus and arriving content comes into it. Needs Android 12; else a fade. */
 @Composable
 internal fun AnimatedVisibilityScope.blurThrough(radius: Dp = 18.dp): Modifier {
-    val blur by transition.animateDp({ tween(360) }, label = "blur") { if (it == EnterExitState.Visible) 0.dp else radius }
+    val blur by transition.animateDp({ spring(1f, 260f) }, label = "blur") { if (it == EnterExitState.Visible) 0.dp else radius }
     return Modifier.blur(blur.coerceAtLeast(0.dp), BlurredEdgeTreatment.Unbounded)
 }

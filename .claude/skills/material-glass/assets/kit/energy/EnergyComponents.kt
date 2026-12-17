@@ -1,5 +1,8 @@
 package com.materialglass.showcase.energy
 
+import com.materialglass.showcase.glass.liquidTouch
+import com.materialglass.showcase.glass.liquidTug
+import com.materialglass.showcase.glass.rememberGlassBackdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -61,6 +64,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -149,35 +153,45 @@ fun EnergyPromptBar(modifier: Modifier = Modifier) {
         ask = Ask.Thinking
     }
 
-    Box(modifier.fillMaxWidth().height(104.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
+    val lapLight: DrawScope.(Rect, Float, Float) -> Unit = { capsule, strength, soft ->
+        val grow = life.value
+        if (grow > 0f) {
+            val lap = Lap(phase)
+            val grown = ramp(grow, 0f, 0.75f)
+            // Starts in the middle of the bottom edge and runs leftward up to the cap.
+            val at = lap.at - 0.25f * (1f - ramp(grow, 0f, 1f))
+            // Never quite nothing, or the leading end is cut square.
+            val ahead = lap.ahead * ramp(grow, 0.35f, 1f) + 0.08f * grown
+            val behind = lap.behind * grown
+            val leave = gone.value
+            val head = at + ahead + 0.22f * leave
+            val tail = head - (ahead + behind + 0.04f * leave) * (1f - leave)
+            val rest = behind / (ahead + behind).coerceAtLeast(0.001f)
+            val light = Stretch(tail, head, rest + (0.7f - rest) * ramp(leave, 0f, 0.5f))
+            with(paint) {
+                comet(
+                    capsule, light.at, light.ahead, light.behind, lap.hue,
+                    power = strength * (grow * 4f).coerceAtMost(1f) * (1f - ramp(leave, 0.35f, 1f)),
+                    soft = soft
+                )
+            }
+        }
+    }
+
+    val under = rememberGlassBackdrop()
+    val ground = energyGround(scheme.surfaceContainer)
+    Box(modifier.fillMaxWidth().height(104.dp).liquidTug(maxX = 8.dp, maxY = 6.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize().energyUnder(under, ground)) {
             val inset = 16.dp.toPx()
             val capsule = Rect(Offset(inset, size.height / 2 - 28.dp.toPx()), Size(size.width - inset * 2, 56.dp.toPx()))
-            val grow = life.value
-            if (grow > 0f) {
-                val lap = Lap(phase)
-                val grown = ramp(grow, 0f, 0.75f)
-                // Starts in the middle of the bottom edge and runs leftward up to the cap.
-                val at = lap.at - 0.25f * (1f - ramp(grow, 0f, 1f))
-                // Never quite nothing, or the leading end is cut square.
-                val ahead = lap.ahead * ramp(grow, 0.35f, 1f) + 0.08f * grown
-                val behind = lap.behind * grown
-                val leave = gone.value
-                val head = at + ahead + 0.22f * leave
-                val tail = head - (ahead + behind + 0.04f * leave) * (1f - leave)
-                val rest = behind / (ahead + behind).coerceAtLeast(0.001f)
-                val light = Stretch(tail, head, rest + (0.7f - rest) * ramp(leave, 0f, 0.5f))
-                with(paint) {
-                    comet(
-                        capsule, light.at, light.ahead, light.behind, lap.hue,
-                        power = (grow * 4f).coerceAtMost(1f) * (1f - ramp(leave, 0.35f, 1f))
-                    )
-                }
-            }
-            drawRoundRect(scheme.surfaceContainerHigh, capsule.topLeft, capsule.size, CornerRadius(capsule.height / 2))
+            glassBed(capsule, capsule.height / 2, ground)
+            lapLight(capsule, 1f, 1f)
         }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(56.dp).padding(start = 18.dp, end = 8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(56.dp).energyGlass(under, 28.dp, MeltBase, meltStyle())
+                .clip(CircleShape)
+                .drawBehind { lapLight(Rect(Offset.Zero, size), MeltPower, MeltSpread) }
+                .padding(start = 18.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(Icons.Rounded.Add, null, Modifier.size(22.dp), tint = scheme.onSurfaceVariant)
@@ -203,14 +217,18 @@ fun EnergyPromptBar(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            val ready by animateFloatAsState(if (text.isBlank()) 0f else 1f, spring(0.6f, 500f), label = "send")
+            val ready by animateFloatAsState(if (text.isBlank()) 0f else 1f, EnergySpring.bouncy(), label = "send")
             Box(
                 Modifier
                     .size(40.dp * ready.coerceAtLeast(0f))
                     // Takes no room until there is something to send.
-                    .graphicsLayer { alpha = ready.coerceIn(0f, 1f) }
+                    .graphicsLayer {
+                        alpha = ready.coerceIn(0f, 1f)
+                        rotationZ = (1f - ready) * -90f
+                    }
+                    .liquidTouch()
+                    .energyFilm(CircleShape, colour = EnergyColor.Blue)
                     .clip(CircleShape)
-                    .background(EnergyColor.Blue)
                     .clickable(enabled = text.isNotBlank(), role = Role.Button) { send() },
                 contentAlignment = Alignment.Center
             ) { Icon(Icons.Rounded.ArrowUpward, "Kirim", Modifier.size(20.dp), tint = Color.White) }
@@ -229,7 +247,7 @@ fun EnergyButton(
     busy: Boolean = false,
     content: @Composable RowScope.() -> Unit
 ) {
-    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
+    val surface = energyGround(MaterialTheme.colorScheme.surfaceContainer)
     val paint = rememberEnergyPaint()
     val clock = rememberSeconds()
     val source = remember { MutableInteractionSource() }
@@ -252,33 +270,48 @@ fun EnergyButton(
             spin += (home - spin) * (dt * 3f * (1f - speed)).coerceIn(0f, 1f)
         }
     }
-    Row(
+    val under = rememberGlassBackdrop()
+    Box(
         modifier
+            // It swells under the finger, as Apple's glass does, and follows it once held.
             .graphicsLayer {
-                scaleX = 1f - press * 0.04f
-                scaleY = 1f - press * 0.04f
+                scaleX = 1f + press * 0.05f
+                scaleY = 1f + press * 0.05f
             }
-            .height(56.dp)
-            .clip(CircleShape)
-            .background(surface)
-            .drawBehind {
-                val now = clock.floatValue
-                val idle = Down + sin(now * 1.1f) * 0.5f * (1f - work)
-                with(paint) {
-                    rim(
-                        lamp = idle + spin + press * 1.6f,
-                        hue = 0.93f + 0.04f * sin(now) + work * 0.12f * sin(spin * 0.25f),
-                        spread = 0.14f + work * 0.6f,
-                        power = 0.8f + press * 0.4f + work * 0.2f,
-                        depth = (9.dp.toPx()) * (1f + press * 0.8f)
-                    )
+            .liquidTug(maxX = 10.dp, maxY = 8.dp, grab = true),
+        propagateMinConstraints = true
+    ) {
+        Box(Modifier.matchParentSize().energyUnder(under, surface).drawBehind {
+            glassBed(Rect(Offset.Zero, size), size.height / 2, surface)
+        })
+        Row(
+            Modifier
+                .height(56.dp)
+                .energyGlass(under, 28.dp)
+                .liquidTouch(pull = false)
+                .clip(CircleShape)
+                .drawBehind {
+                    val now = clock.floatValue
+                    val idle = Down + sin(now * 1.1f) * 0.5f * (1f - work)
+                    with(paint) {
+                        rim(
+                            lamp = idle + spin + press * 1.6f,
+                            hue = 0.93f + 0.04f * sin(now) + work * 0.12f * sin(spin * 0.25f),
+                            spread = 0.14f + work * 0.6f,
+                            power = 0.95f + press * 0.3f + work * 0.1f,
+                            // Wide and soft along the lower edge, where the lamp is: a tail of light.
+                            // The rest of the edge stays thin, and the glass above it clear.
+                            depth = 10.dp.toPx() * (1f + press * 0.6f)
+                        )
+                    }
                 }
-            }
-            .clickable(source, null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 26.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) { content() }
+                .clickable(source, null, role = Role.Button, onClick = onClick)
+                .padding(horizontal = 26.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+            content = content
+        )
+    }
 }
 
 /** "Create" turns into "Generating" and back, the light doing the talking. */
@@ -297,8 +330,8 @@ fun EnergyGenerateDemo(modifier: Modifier = Modifier) {
         // A shape that keeps turning into the next one while the work goes on.
         AnimatedVisibility(
             busy,
-            enter = fadeIn(tween(460)) + scaleIn(tween(460)) + expandHorizontally(tween(460, easing = FastOutSlowInEasing)),
-            exit = fadeOut(tween(300)) + scaleOut(tween(460)) + shrinkHorizontally(tween(460, easing = FastOutSlowInEasing))
+            enter = fadeIn(EnergySpring.smooth()) + scaleIn(EnergySpring.bouncy(), 0.3f) + expandHorizontally(EnergySpring.snappy()),
+            exit = fadeOut(tween(220)) + scaleOut(EnergySpring.snappy(), 0.3f) + shrinkHorizontally(EnergySpring.smooth())
         ) {
             LoadingIndicator(Modifier.padding(start = 10.dp).size(26.dp), color = EnergyColor.Blue)
         }

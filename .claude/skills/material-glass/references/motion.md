@@ -69,14 +69,9 @@ Kit behaviour: medium 52%, large 92%; nearly solid at medium (surface at 0.98, o
 
 ## Popups grow out of their button
 
-`GlassMorph` draws menus, anchored alerts and action sheets, and the toast. The rules that make the button and the card read as one body:
+`GlassMorph` draws menus, anchored alerts and action sheets, and the toast. Shape, springs and hand-over are in "A menu out of its button" below. Also:
 
-- **Handoff (first 0.12 of progress).** The glass holds the button's own shape there. The button reads progress while drawing and stops in the frame it passes 0.12; the glass starts at 0.85 of that and becomes solid over the next 0.16, under the button's drawing, so no frame is blank.
-- **The button's drawing rides on the glass.** `menuAnchor` records the button into a `GraphicsLayer`; `GlassMorph` replays it stretched with the drop (one side never more than 1.15 times the other, or words look pulled), blurred and gone by 0.42. Replayed at its own size it shows as a second, smaller button inside the drop. The card's content fades in from 0.2.
 - **A bare anchor** (a word or icon with no body): `MenuAnchor(bare = true)`. No glass below 0.22, or a capsule boxes the word in as it lands.
-- **Shape.** All four edges move together, eased near the button. Corners stay fully round until 0.45, then square off.
-- **Springs.** Open: damping 0.72, stiffness 320. Close: damping 1, stiffness 420.
-- **Push, not bounce.** The button is shoved about 3 dp (150 dp/s into a damping 1, stiffness 260 spring): towards the card as it leaves, away from it when the card lands (progress 0.3). The glass starts from the pushed place. Never scale the button after the close has finished: it reads as a late, separate hop.
 - **Spam safe.** The card records its picture and stays off screen until it is 0.85 open, so a tap on the button is never swallowed; a closing scrim takes no touches; for 400 ms after opening, a tap on the button's place closes again.
 - **Check every frame,** both ways, at `animator_duration_scale` 6, for each kind of anchor: round, wide, filled and bare. Look for a second outline inside the drop, a blank drop, stretched words and a leftover capsule.
 
@@ -104,15 +99,14 @@ A held or pressed glass body also washes white all over (`liquidTouch`).
 
 ## A menu out of its button, as traced frame by frame
 
-This replaces any older account of `GlassMorph` above. Open: the whole button, or the whole capsule it sits in, gathers into a round drop (about 0.46 of the card) part way to the card, hangs there a moment, swells past the card by about 4% and settles; spring damping 0.72, stiffness 210. Close: not a spring. It runs 400 ms at an even rate and reads its shape from tracks by millisecond (`Ends.falling`, `Ends.returning`): the card shrinks as a rounded card (0.68 at 100 ms, 0.42 at 130 ms, never a ball), the drop falls into the source, the source comes back narrow (from 145 ms) and widens to full by 390 ms, the dome sinks and is gone by 300 ms. The words are gone by 135 ms.
+Open: the whole button, or the whole capsule it sits in, gathers into a round drop (about 0.46 of the card) part way to the card, hangs there a moment, swells past the card by about 4% and settles; spring damping 0.72, stiffness 210. Close: one body and nothing else (`Ends.gathered`). The card draws in and travels straight into the button, its height leading its width and its corners rounding more on the way; spring damping 0.8, stiffness 190. No column, separate drop, dome or remnant: two shapes read as two things. The button's face rides on the centre of the body and comes clear as it lands, and the glass changes from the card's recipe to the button's gradually (`material()`), not at a switch.
 
 - The words are never squeezed: near their own size, clipped to the glass, soft and bent hard at the rim by `ContentLens` while the glass is small.
 - A button of glass must hand over as the same glass. `menuAnchor` provides itself to the glass under it (a modifier local); that glass reports its tint and recipe and records its contents apart. The menu starts from those and turns into frosted glass on the way. Replaying the whole button on the drop doubles the glass and shows a second, brighter capsule.
 - Put `menuAnchor` on the whole capsule, not on one icon in it.
 - A source in the middle of the screen opens a centred card; one to a side opens from that side.
 - Start the spring two frames after composing the overlay, or the slow first frames skip the drop.
-- A round button is different (`Ends.flying`): no column. The drop glides straight at the button, diagonally for a corner one, shrinking until it is the button, about 1% past and back, and the icon rides on the drop from 140 ms to 260 ms instead of waiting in place. Traced from a corner menu; do not reuse the capsule path for it.
-- Run the tracks as one monotone curve, not straight lines between keys (jerks at every key).
+- Round buttons, capsules and corner buttons all close the same way.
 - A button that is not glass (filled, tonal, outlined) is not replayed as a picture over the glass. It hands its paint to the morphing body (`Modifier.anchorSkin(fill, line)`) and keeps only its words or icon apart (`Modifier.anchorLabel()`). One body then does everything: tinted the button's colour where the button is and the card's where the card is, mixing where they meet; turned flat (`uSolid`: no bend, no frost) with the button's own 1 dp line along the liquid outline; identical to the button at the last frame. Two things (white drop plus button picture) always show a seam: a second outline, or a button that is suddenly whole while the glass still pours in.
 - The body must set into the painted bounds, not the anchor's: a 44 dp button sits in a 48 dp touch target, and a body 2 dp taller at each end jumps in on the last frame (`AnchorSkin.height`).
 - Into a capsule, the drop comes first, small, then widens to both sides; the words are there from about 145 ms, seen only through the drop and bent gently at its rim (`ContentLens`, 12 dp, 0.7). Stronger than that turns end letters into black blots. Fading the whole label in at full size reads as a different, broken animation.
@@ -129,3 +123,9 @@ This replaces any older account of `GlassMorph` above. Open: the whole button, o
 - Take the draw-out through `stretchOf`: velocity is not observed state, so a droplet placed by something else (the pages) rests drawn out if it is read bare.
 - Do not take the boing (overshoot, stretch) out of one bar to calm it: the user found that bar sluggish and unlike the rest. All bars share one motion.
 - Put the lens at the rim: no middle zoom on thin tracks, a hard bend (2.2) for a 6 dp slider track. A switch track nearly fills the droplet, so there the middle is drawn smaller (zoom 0.62, bend 0.5); a hard bend floods it with colour.
+
+## Assistant motion
+
+- **Text that rolls in a pill**: widening starts at once, narrowing waits until the old letters have left, or they stick out past the pill. Keep the exit stagger short.
+- **Screen-edge glow**: lights all four edges at once, never sweeping round. It flares wide on arrival (900 ms), swells with the voice and dims when answered.
+- **Voice panel**: one shape throughout. It comes down from the top, gathers into a droplet that stretches into a status pill, then opens again with the answer. Words in the pill are `titleLarge`, regular weight, in a box tall enough for descenders.

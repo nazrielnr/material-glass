@@ -1,5 +1,6 @@
 package com.materialglass.showcase.glass
 
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.foundation.layout.heightIn
@@ -56,6 +57,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -71,6 +73,7 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.modifier.modifierLocalConsumer
 import androidx.compose.ui.modifier.modifierLocalOf
@@ -117,7 +120,7 @@ fun GlassOverlayLayer(host: OverlayHost, backdrop: GlassBackdrop) {
 }
 
 @Composable
-private fun GlassOverlay(content: @Composable BoxScope.(GlassBackdrop) -> Unit) {
+internal fun GlassOverlay(content: @Composable BoxScope.(GlassBackdrop) -> Unit) {
     val host = LocalOverlayHost.current ?: return
     val entry = remember { OverlayEntry() }
     SideEffect { entry.content = content }
@@ -169,11 +172,11 @@ private fun Presence(
                 snapshotFlow { shown.value }.first { it <= if (anchor.bare) 0.3f else 0.52f }
                 if (anchor.bare) anchor.shove(anchor.away * speed) else anchor.land()
             }
-            // A button with a body takes the card back along a traced path, timed by the clock.
+            // One spring home for every card, with a touch of give as it becomes its button again.
             shown.animateTo(
                 0f,
                 if (anchor != null && !anchor.bare) {
-                    tween((CloseMillis * shown.value).toInt().coerceIn(200, CloseMillis), easing = LinearEasing)
+                    spring(dampingRatio = 0.8f, stiffness = 190f, visibilityThreshold = Motion.Fine)
                 } else {
                     spring(dampingRatio = 1f, stiffness = 300f, visibilityThreshold = Motion.Fine)
                 }
@@ -384,6 +387,55 @@ fun LiquidMenu(
     }
 }
 
+/**
+ * A sheet that grows out of the button that asked for it and folds back into it: the menu's morph,
+ * come to rest along the bottom of the screen in the colour of a [LiquidSheet].
+ */
+@Composable
+fun LiquidPopover(
+    visible: Boolean,
+    anchor: MenuAnchor,
+    onDismiss: () -> Unit,
+    corner: Dp = 36.dp,
+    /** Drawn over everything while the sheet is there; it is given how open the sheet is. */
+    over: @Composable (shown: () -> Float) -> Unit = {},
+    content: @Composable () -> Unit
+) {
+    val body by rememberUpdatedState(content)
+    val dismiss by rememberUpdatedState(onDismiss)
+    val top by rememberUpdatedState(over)
+    val bars = WindowInsets.navigationBars
+    Presence(visible, anchor) { backdrop, shown ->
+        BackHandler(visible) { dismiss() }
+        Scrim(shown, 0.32f, visible) { dismiss() }
+        Take(anchor, shown)
+        GlassMorph(
+            backdrop, shown,
+            source = { anchor.bounds },
+            anchor = anchor,
+            live = visible,
+            corner = corner,
+            tint = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.98f),
+            place = { card, screen, _ ->
+                IntOffset((screen.width - card.width) / 2, screen.height - card.height - bars.getBottom(this) - 10.dp.roundToPx())
+            }
+        ) {
+            Box(
+                Modifier
+                    // As wide as the screen allows, with a margin to float in.
+                    .layout { measurable, constraints ->
+                        val wide = minOf(constraints.maxWidth - 20.dp.roundToPx(), 560.dp.roundToPx())
+                        val placed = measurable.measure(constraints.copy(minWidth = wide, maxWidth = wide))
+                        layout(wide, placed.height) { placed.place(0, 0) }
+                    }
+                    // A tap on the card is not a tap outside it.
+                    .pointerInput(Unit) { detectTapGestures { } }
+            ) { body() }
+        }
+        top { shown.value }
+    }
+}
+
 /** What a row of a menu does under a finger: a capsule lights up inset from the card, and ripples. */
 @Composable
 private fun Modifier.menuPress(shape: Shape, onClick: () -> Unit): Modifier {
@@ -469,9 +521,12 @@ fun LiquidMenuDivider() = HorizontalDivider(
 private fun Capsule(text: String, fill: Color, ink: Color, modifier: Modifier, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val corner = pressCorner(source, 24.dp, 12.dp)
+    // A pale fill on a pale card has no edge of its own.
+    val line = if (fill.alpha < 1f) MaterialTheme.colorScheme.outlineVariant else Color.Transparent
     Box(
         modifier.height(48.dp).clip(RoundedCornerShape(corner))
             .drawBehind { drawRect(fill) }
+            .border(1.dp, line, RoundedCornerShape(corner))
             .clickable(source, LocalIndication.current, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) { Text(text, style = MaterialTheme.typography.labelLarge, color = ink) }

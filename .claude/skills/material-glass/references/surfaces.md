@@ -4,6 +4,7 @@ The content layer uses Material 3 components and colours but not their default l
 
 ## Surfaces
 - Every card, row, field, chip and menu has a 1 dp line: `softBorder()` (outlineVariant at 0.6). No drop shadows.
+- Light theme: anything with a fill of its own needs that line too, or it has no edge on a white card: segmented and switch tracks, calendar day cells, the wheel band, pale buttons in alerts, status pills, speech bubbles and films on glass (`energyFilm` draws `outlineVariant` there).
 - Corners are squircles: `SmoothShape(radius)`. Cards and grouped blocks 22 dp, fields, menus and FABs 18 dp, icon tiles 13 dp, sheets and dialogs 28 dp. Pills and circles stay round.
 - Lists are grouped blocks, not separate cards: `GroupedList` with `ListRow(first, last)`. Rows sit 2 dp apart, 22 dp outside, 6 dp where they meet.
 - Card colour differs from the page: white on slate (light), `#1E2023` on `#121316` (dark). A card inside a card uses `surfaceContainerHigh`.

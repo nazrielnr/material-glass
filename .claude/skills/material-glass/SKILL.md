@@ -1,9 +1,9 @@
 ---
 name: material-glass
-description: Design and build Android UI in Jetpack Compose that takes Material 3 components and theming and gives them Apple-style Liquid Glass forms. Use when creating or restyling Compose screens, cards, lists, buttons, navigation bars, bottom sheets or transitions, or when the request mentions liquid glass, lens or refraction, AGSL shaders, progressive blur, Material You, iOS-like motion, or predictive back. Also for AI or assistant UI: a glowing prompt bar, voice pop-up, generate button, thinking and status states, or rolling text.
+description: Design and build Android UI in Jetpack Compose that takes Material 3 components and theming and gives them Apple-style Liquid Glass forms. Use when creating or restyling Compose screens, cards, lists, buttons, navigation bars, bottom sheets or transitions, or when the request mentions liquid glass, lens or refraction, AGSL shaders, progressive blur, Material You, iOS-like motion, or predictive back. Also for AI or assistant UI: a glowing prompt bar, voice pop-up, liquid voice panel, screen-edge glow, generate button, thinking and status states, or rolling text.
 compatibility: Jetpack Compose with material3 1.5.0 (compileSdk 37.2, AGP 9.5, Gradle 9.9). Liquid glass and progressive blur shaders need Android 13 (API 33); older versions get translucent fills.
 metadata:
-  version: "2.2"
+  version: "2.3"
 ---
 
 # Material Glass
@@ -18,6 +18,7 @@ metadata:
 | Scroll edge | strip under the top bar and above the bottom edge | progressive blur plus thin tint |
 | Functional (floating) | tab bar, back and toolbar buttons, one primary floating action, rails and sidebars, menus, alerts, action sheets, banners, sheets at medium height | Liquid Glass |
 
+- On a light theme everything filled has a 1 dp line, or it melts into the white card under it.
 - Solid is not stock Material: surfaces take a 1 dp line and squircle corners, lists are grouped blocks, no shadows ([references/surfaces.md](references/surfaces.md)).
 - Never put glass on cards, list rows or anything that scrolls with the content.
 - Never stack glass on glass. Text or icons on a glass body are plain, not a second body.
@@ -75,6 +76,7 @@ Box(Modifier.fillMaxSize()) {
 - Back (button and gesture) reverses exactly the transition that opened the screen.
 - Screenshots were looked at. A successful build proves nothing about glass.
 - Every press lens was recorded while rising and settling and looked at frame by frame: no doubled icon or label, no frame where the ink vanishes into its ground, no leftover shade. `adb shell settings put global animator_duration_scale 4` with `screenrecord` makes this visible; delete the setting afterwards.
+- A closing popup is one body all the way into its button: no second drop, column or leftover shape.
 - The last frames of every transition were looked at: nothing jumps as it lands (see motion.md).
 - Smoothness is judged on a release build.
 

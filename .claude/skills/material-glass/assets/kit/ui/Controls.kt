@@ -154,7 +154,7 @@ fun GlassSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: Str
         contentAlignment = Alignment.CenterStart
     ) {
         Box(Modifier.matchParentSize().lensSource(lens, scheme.surfaceContainer), contentAlignment = Alignment.CenterStart) {
-            Box(Modifier.size(64.dp, 30.dp).clip(CircleShape).background(track))
+            Box(Modifier.size(64.dp, 30.dp).clip(CircleShape).background(track).border(softBorder(), CircleShape))
         }
         // A track this tall would flood the droplet. Drawn smaller in the middle and full size at the
         // rim, it shows the glass at its edges, as the slider's does, and the middle stays light.
@@ -359,7 +359,8 @@ fun GlassSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit
     ) {
         Box(
             Modifier.matchParentSize().lensSource(lens, scheme.surfaceContainer).clip(CircleShape)
-                .background(scheme.surfaceContainerHigh).padding(3.dp)
+                .background(scheme.surfaceContainerHigh)
+                .border(softBorder(), CircleShape).padding(3.dp)
         ) {
             // The labels twice: in grey and primary on the track, and in the pill's ink, clipped to the
             // pill. The pill fades as the lens rises; the ink changes over once, half way, so it never

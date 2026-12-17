@@ -1,5 +1,8 @@
 package com.materialglass.showcase.screens
 
+import androidx.compose.runtime.CompositionLocalProvider
+import com.materialglass.showcase.energy.LocalEnergyBackdrop
+import com.materialglass.showcase.energy.EnergyButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,13 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.materialglass.showcase.glass.MenuAnchor
+import com.materialglass.showcase.glass.menuAnchor
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,86 +29,96 @@ import com.materialglass.showcase.energy.EnergyGenerateDemo
 import com.materialglass.showcase.energy.EnergyGlowCard
 import com.materialglass.showcase.energy.EnergyPromptBar
 import com.materialglass.showcase.energy.EnergyStatusPill
-import com.materialglass.showcase.energy.EnergyTaskCard
 import com.materialglass.showcase.energy.EnergyVisualSearch
 import com.materialglass.showcase.energy.EnergyVoiceBar
+import com.materialglass.showcase.energy.EnergyVoicePanel
 import com.materialglass.showcase.energy.EnergyVoicePopup
-import com.materialglass.showcase.ui.SoftButton
 import kotlinx.coroutines.delay
 
 private val Statuses = listOf("Meninjau permintaan…", "Memindai kotak masuk…", "Menyusun jawaban…")
 
 @Composable
-fun EnergyPage(onBack: () -> Unit) {
-    var popup by rememberSaveable { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize()) {
-        EnergyContent(onBack) { popup = true }
-        EnergyVoicePopup(popup, { popup = false })
-    }
-}
+fun EnergyPage(onBack: () -> Unit) = EnergyContent(onBack)
 
 @Composable
-private fun EnergyContent(onBack: () -> Unit, openVoice: () -> Unit) = GlassPage("Energy", onBack) {
+private fun EnergyContent(onBack: () -> Unit) = GlassPage("Energy", onBack) {
+    // The control that asked for the assistant: the sheet grows out of it and goes home to it.
+    var voice by remember { mutableStateOf(false) }
+    val fromButton = remember { MenuAnchor() }
+    val fromChip = remember { MenuAnchor() }
+    var opener by remember { mutableStateOf(fromButton) }
+    EnergyVoicePopup(voice, opener, { voice = false })
+    var panel by remember { mutableStateOf(false) }
+    EnergyVoicePanel(panel, { panel = false })
     var recording by remember { mutableStateOf(false) }
     var status by remember { mutableIntStateOf(0) }
-    var progress by remember { mutableFloatStateOf(0.1f) }
-    var run by remember { mutableIntStateOf(0) }
-    var stopped by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(2200)
             status = (status + 1) % Statuses.size
         }
     }
-    LaunchedEffect(run, stopped) {
-        while (!stopped && progress < 1f) {
-            delay(700)
-            progress = (progress + 0.08f).coerceAtMost(1f)
+    Demo("Voice pop-up", "Tumbuh dari tombol yang diketuk, mendengar, memberi tahu yang sedang dikerjakan, lalu menjawab. Suaranya simulasi.") {
+        EnergyStage(130) {
+            EnergyButton(
+                { opener = fromButton; voice = true },
+                Modifier.menuAnchor(fromButton)
+            ) {
+                Text("Buka asisten suara", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            }
         }
     }
-
-    Demo("Voice pop-up", "Naik dari bawah, mendengar, memberi tahu yang sedang dikerjakan, lalu menjawab. Suaranya simulasi.") {
-        SoftButton(onClick = openVoice, modifier = Modifier.fillMaxWidth()) { Text("Buka asisten suara") }
+    Demo("Panel suara", "Turun dari atas sebagai kaca cair bergelombang, mengumpul jadi tetesan saat berpikir, lalu terbuka lagi dengan jawabannya.") {
+        EnergyStage(130) {
+            EnergyButton({ panel = true }) {
+                Text("Buka panel suara", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
     }
     Demo("Prompt bar", "Cahaya hanya hadir saat mendengar atau berpikir. Ketuk, ketik, lalu kirim.") {
-        EnergyPromptBar()
+        EnergyStage(130) { EnergyPromptBar() }
     }
     Demo("Voice bar", "Kapsul dikte: halo dan gelombang mengikuti suara. Ketuk mikrofon.") {
-        EnergyVoiceBar(recording, { recording = !recording })
+        EnergyStage(130) { EnergyVoiceBar(recording, { recording = !recording }) }
     }
     Demo("Pencarian visual", "Lingkari yang ingin dicari. Ketuk gambarnya.") {
         EnergyVisualSearch()
     }
     Demo("Tombol", "Cahaya di tepi tombol berarti aksi ini dikerjakan AI.") {
         // One above the other, so the button can grow without pushing its neighbour.
-        Column(
-            Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            EnergyGenerateDemo()
-            EnergyAiChip("Mode AI", openVoice)
+        EnergyStage(180) {
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                EnergyGenerateDemo()
+                EnergyAiChip("Mode AI", { opener = fromChip; voice = true }, Modifier.menuAnchor(fromChip))
+            }
         }
     }
     Demo("Status dan loader", "Selalu katakan apa yang sedang terjadi.") {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { EnergyStatusPill(Statuses[status]) }
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { EnergyDotsLoader() }
-    }
-    Demo("Task card", "Untuk pekerjaan panjang: bentuk yang terus berubah, progres, dan jalan keluar.") {
-        EnergyTaskCard("Menyusun rencana…", progress, {
-            if (progress >= 1f) {
-                progress = 0f
-                stopped = false
-                run++
-            } else stopped = !stopped
-        })
+        EnergyStage(250) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                EnergyStatusPill(Statuses[status])
+                EnergyDotsLoader()
+            }
+        }
     }
     Demo("Glow card", "Menandai isi yang baru saja dibuat untukmu.") {
-        EnergyGlowCard(Modifier.fillMaxWidth()) {
+        EnergyStage(230) { EnergyGlowCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Text("Daftar bawaan", style = MaterialTheme.typography.titleMedium)
             listOf("Jaket tebal", "Sarung tangan", "Kamera", "Botol minum").forEach {
                 Text("•  $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
+        } }
+    }
+}
+
+/** The stage of the other glass demos, with the pieces on it looking through its scenery. */
+@Composable
+private fun EnergyStage(height: Int, content: @Composable () -> Unit) = Stage(height) { backdrop ->
+    CompositionLocalProvider(LocalEnergyBackdrop provides backdrop) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
     }
 }

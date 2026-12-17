@@ -134,116 +134,25 @@ private fun Ends.remnant(p: Float, push: Offset): Rect? {
     return Rect(start.center.x - wide / 2f, y - high / 2f, start.center.x + wide / 2f, y + high / 2f)
 }
 
-/** How long folding back takes. It runs at an even rate; the shape of the motion is in the tracks below. */
-internal const val CloseMillis = 400
-
 /**
- * A value along the closing, read from (millisecond, value) pairs. It runs through them as one curve
- * that never overshoots a pair and eases off at both ends: straight lines between them would change
- * speed with a jerk at every pair.
+ * The body folding back, [q] of the way from the card to the source. There is only ever this one
+ * body: the card itself travels and becomes the button, so nothing has to appear to meet it or join
+ * it. It loses its height a little ahead of the way, as if drawn in, and is rounder in between.
  */
-private fun track(t: Float, vararg keys: Pair<Int, Float>): Float {
-    val next = keys.indexOfFirst { it.first >= t }
-    if (next == 0) return keys[0].second
-    if (next < 0) return keys.last().second
-    fun slope(i: Int) = (keys[i + 1].second - keys[i].second) / (keys[i + 1].first - keys[i].first)
-    fun tangent(i: Int): Float {
-        if (i == 0 || i == keys.lastIndex) return 0f
-        val before = slope(i - 1)
-        val after = slope(i)
-        return if (before * after <= 0f) 0f else 2f * before * after / (before + after)
-    }
-    val (t0, v0) = keys[next - 1]
-    val (t1, v1) = keys[next]
-    val span = (t1 - t0).toFloat()
-    val u = (t - t0) / span
-    val u2 = u * u
-    val u3 = u2 * u
-    return v0 * (2f * u3 - 3f * u2 + 1f) + tangent(next - 1) * span * (u3 - 2f * u2 + u) +
-        v1 * (3f * u2 - 2f * u3) + tangent(next) * span * (u3 - u2)
-}
-
-/**
- * The body [t] milliseconds into folding back, traced from iOS: the card shrinks where it is as a
- * rounded card, never a ball, then drops into the source as a column whose foot is the source itself,
- * and the column sinks to a low dome and is gone.
- */
-private fun Ends.falling(t: Float, corner: Float, push: Offset): RoundRect {
+private fun Ends.gathered(q: Float, corner: Float, push: Offset): RoundRect {
     val start = from.translate(push)
-    if (round) return flying(t, corner, start)
-    // The card, a little smaller each moment.
-    val wide = card.width * track(t, 0 to 1f, 33 to 0.96f, 67 to 0.86f, 100 to 0.68f, 130 to 0.42f)
-    val high = card.height * track(t, 0 to 1f, 33 to 0.96f, 67 to 0.86f, 100 to 0.68f, 130 to 0.42f)
-    val travel = track(t, 70 to 0f, 100 to 0.08f, 130 to 0.3f, 165 to 0.6f)
-    val x = lerp(card.center.x, start.center.x, travel)
-    val y = lerp(card.center.y, start.center.y, travel)
-    val small = Rect(x - wide / 2f, y - high / 2f, x + wide / 2f, y + high / 2f)
-    val soft = lerp(corner, 0.42f * small.minDimension, smooth(t / 130f))
-
-    // The column, measured in heights of the source.
-    val unit = start.height
-    val rise = unit * track(t, 165 to 1.7f, 183 to 1.2f, 200 to 0.75f, 217 to 0.48f, 250 to 0.28f, 267 to 0.14f, 295 to 0f)
-    val thick = unit * track(t, 165 to 1.5f, 183 to 1.15f, 200 to 0.9f, 217 to 0.8f, 250 to 0.7f, 295 to 0.6f)
-    // Toward the card, whichever side of the source that is.
-    val up = card.center.y <= start.center.y
-    val tip = if (up) start.top - rise else start.bottom + rise
-    val column = Rect(
-        start.center.x - thick / 2f, minOf(tip, start.center.y),
-        start.center.x + thick / 2f, maxOf(tip, start.center.y)
-    )
-
-    val k = smooth((t - 130f) / 40f)
-    val left = lerp(small.left, column.left, k)
-    val top = lerp(small.top, column.top, k)
-    val right = lerp(small.right, column.right, k)
-    val bottom = lerp(small.bottom, column.bottom, k)
-    val round = minOf(right - left, bottom - top)
-    val r = minOf(lerp(soft, round * 0.48f, k), round / 2f)
-    return RoundRect(left, top, right, bottom, CornerRadius(r.coerceAtLeast(0f)))
-}
-
-/** A round button rather than a capsule of several. */
-private val Ends.round get() = from.width < from.height * 2f
-
-/**
- * Folding back into a round button: there is no column and no falling. The drop glides straight at the
- * button, whatever side that is, shrinking until it is the button, a touch past it and back.
- */
-private fun Ends.flying(t: Float, corner: Float, start: Rect): RoundRect {
-    val d = start.minDimension
-    fun size(full: Float, a: Float, b: Float, c: Float, e: Float) = track(
-        t, 0 to full, 33 to full * 0.96f, 67 to full * 0.88f, 100 to full * 0.7f,
-        133 to minOf(d * a, full * 0.6f), 166 to minOf(d * b, full * 0.5f), 183 to d * c, 200 to d * e,
-        250 to d * 1.02f, 300 to d * 0.96f, 360 to d
-    )
-    val wide = size(card.width, 2.5f, 2f, 1.6f, 1.3f)
-    val high = size(card.height, 2.1f, 1.75f, 1.65f, 1.45f)
-    val travel = travelled(t)
-    val x = lerp(card.center.x, start.center.x, travel)
-    val y = lerp(card.center.y, start.center.y, travel)
+    // A little past 1 as the spring lands, so it gives under its own arrival.
+    val lean = 1f - (1f - q.coerceIn(0f, 1f)) * (1f - q.coerceIn(0f, 1f))
+    val tall = q + (lean - q.coerceIn(0f, 1f)) * 0.6f
+    val wide = lerp(card.width, start.width, q)
+    val high = lerp(card.height, start.height, tall).coerceAtLeast(1f)
+    val x = lerp(card.center.x, start.center.x, q)
+    val y = lerp(card.center.y, start.center.y, q)
     val half = minOf(wide, high) / 2f
-    val r = lerp(minOf(corner, half), half, smooth((t - 60f) / 140f))
-    return RoundRect(x - wide / 2f, y - high / 2f, x + wide / 2f, y + high / 2f, CornerRadius(r))
-}
-
-/** How far the drop is from the card's centre to the round button's; a little over 1 as it lands. */
-private fun travelled(t: Float): Float = track(
-    t, 50 to 0f, 100 to 0.2f, 133 to 0.4f, 166 to 0.56f, 183 to 0.74f, 200 to 0.85f,
-    233 to 0.94f, 266 to 1.012f, 320 to 1.008f, 390 to 1f
-)
-
-/** The source coming back under the column: narrow at first, then widening to its own size. */
-private fun Ends.returning(t: Float, push: Offset): Rect? {
-    if (t < (if (round) 170f else 145f)) return null
-    val start = from.translate(push)
-    if (round) {
-        // The nose the drop reaches the button with: without it, it would arrive as a plain ball.
-        val half = start.minDimension / 2f * track(t, 170 to 0.35f, 216 to 0.7f, 250 to 0.9f, 300 to 1f)
-        return Rect(start.center.x - half, start.center.y - half, start.center.x + half, start.center.y + half)
-    }
-    val high = start.height * track(t, 145 to 0.6f, 175 to 1f)
-    val wide = maxOf(start.width * track(t, 135 to 0.36f, 165 to 0.4f, 183 to 0.56f, 200 to 0.72f, 217 to 0.82f, 267 to 0.9f, 300 to 0.96f, 390 to 1f), high)
-    return Rect(start.center.x - wide / 2f, start.center.y - high / 2f, start.center.x + wide / 2f, start.center.y + high / 2f)
+    val end = minOf(start.width, start.height) / 2f
+    val swell = kotlin.math.sin(Math.PI.toFloat() * q.coerceIn(0f, 1f))
+    val r = minOf(lerp(lerp(corner, end, q.coerceIn(0f, 1f)), half, swell * 0.7f), half)
+    return RoundRect(x - wide / 2f, y - high / 2f, x + wide / 2f, y + high / 2f, CornerRadius(r.coerceAtLeast(0f)))
 }
 
 private fun between(a: RoundRect, b: RoundRect, k: Float) = RoundRect(
@@ -327,19 +236,20 @@ internal fun GlassMorph(
         val to = if (live || !folds) 0f else 1f
         if (shown.value > 0.9f) closing.snapTo(to) else closing.animateTo(to, tween(120))
     }
-    fun since(p: Float) = (1f - p).coerceIn(0f, 1f) * CloseMillis
     fun Ends.pose(p: Float, corner: Float, push: Offset): RoundRect {
         val w = closing.value
         return when {
             w <= 0f -> body(p, corner, push, live)
-            w >= 1f -> falling(since(p), corner, push)
-            else -> between(body(p, corner, push, live), falling(since(p), corner, push), w)
+            w >= 1f -> gathered(1f - p, corner, push)
+            else -> between(body(p, corner, push, live), gathered(1f - p, corner, push), w)
         }
     }
+    // How far the glass is the card's. Coming home it turns all the way along, not in a last rush.
+    fun material(p: Float) = lerp(frosting(p), smooth(p / 0.9f), closing.value)
     // The lens over the words and icons is at its strongest while the glass is a drop, and is gone
     // when the card lands.
     // How far the body is the button's flat paint rather than glass.
-    fun set(p: Float) = lerp(1f - smooth(p / 0.3f), smooth((since(p) - 60f) / 170f), closing.value)
+    fun set(p: Float) = 1f - smooth(p / 0.3f)
     val bulge = { p: Float -> smooth((p - Handoff * 0.85f) / 0.1f) * smooth((1f - p) / 0.4f) }
     Layout(
         content = {
@@ -369,13 +279,12 @@ internal fun GlassMorph(
                         merge = {
                             val p = shown.value
                             val open = 1.dp.toPx() + 34.dp.toPx() * smooth(p / 0.08f) * (1f - smooth((p - 0.3f) / 0.25f))
-                            // Coming home the neck is a fillet, not a bulge, and is gone once the dome is.
-                            val home = track(since(p), 110 to 1f, 160 to 22f, 230 to 18f, 280 to 8f, 320 to 1f).dp.toPx()
-                            lerp(open, home, closing.value)
+                            // Coming home there is one body, so nothing to join.
+                            lerp(open, 1.dp.toPx(), closing.value)
                         },
                         // The button's own glass turns into the menu's frosted glass on the way.
                         styleNow = {
-                            val glass = blend(anchor?.style, GlassStyle.Frosted, frosting(shown.value))
+                            val glass = blend(anchor?.style, GlassStyle.Frosted, material(shown.value))
                             if (skin == null) glass else blend(glass, Painted, set(shown.value))
                         },
                         paint = skin?.let { held ->
@@ -383,7 +292,7 @@ internal fun GlassMorph(
                         }
                     ) {
                         val own = anchor?.tint?.takeIf { it != Color.Unspecified } ?: tint
-                        val now = lerp(own, tint, frosting(shown.value))
+                        val now = lerp(own, tint, material(shown.value))
                         // A see-through button leaves the card's colour, fading to nothing.
                         val fill = skin?.fill?.let { if (it.alpha == 0f) now.copy(alpha = 0f) else it }
                         // The glass bounces with whatever is on the button, so the swap back is not seen.
@@ -392,21 +301,8 @@ internal fun GlassMorph(
                             return GlassShape(at.translate(-ends.area.x, -ends.area.y), radius, colour)
                         }
                         var body = ends.pose(shown.value, corner.toPx(), push())
-                        // The last of the drop draws in under the button's own outline: lying on it,
-                        // the two would swell into a bump.
-                        if (skin != null && closing.value >= 0.5f) {
-                            val tuck = 4.dp.toPx() * smooth((since(shown.value) - 220f) / 90f)
-                            body = RoundRect(
-                                body.left + tuck, body.top + tuck,
-                                maxOf(body.right - tuck, body.left + tuck), maxOf(body.bottom - tuck, body.top + tuck),
-                                body.topLeftCornerRadius
-                            )
-                        }
-                        val left = when {
-                            !folds -> null
-                            closing.value >= 0.5f -> ends.returning(since(shown.value), push())
-                            else -> ends.remnant(shown.value, push())
-                        }
+                        // What is left of the button, only while it swells out of it.
+                        val left = if (folds && closing.value < 0.5f) ends.remnant(shown.value, push()) else null
                         listOfNotNull(
                             shape(
                                 Rect(body.left, body.top, body.right, body.bottom), body.topLeftCornerRadius.x,
@@ -448,9 +344,8 @@ internal fun GlassMorph(
                     // Already there, soft and bent, while the glass is still a drop.
                     // Folding back they soften and are gone before the card has become a column.
                     val w = closing.value
-                    val t = since(p)
-                    alpha = lerp(smooth((p - 0.08f) / 0.5f), 1f - smooth((t - 45f) / 90f), w)
-                    val blur = lerp((1f - p).coerceIn(0f, 1f) * 16f, smooth((t - 30f) / 100f) * 10f, w).dp.toPx()
+                    alpha = lerp(smooth((p - 0.08f) / 0.5f), smooth((p - 0.45f) / 0.45f), w)
+                    val blur = ((1f - p).coerceIn(0f, 1f) * lerp(16f, 22f, w)).dp.toPx()
                     val soft = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blur > 0.5f) {
                         BlurEffect(blur, blur, TileMode.Clamp)
                     } else {
@@ -461,7 +356,8 @@ internal fun GlassMorph(
                     )
                 }.drawBehind { drawLayer(picture) }
             )
-            // The button's own drawing draws in with what is left of its body, and blurs away.
+            // The button's own drawing: it draws in with the body as it leaves, and coming home it rides
+            // on the body, sharpening as that takes the button's size.
             Box(
                 Modifier
                     .graphicsLayer { anchor?.run { landing(Offset(size.width / 2f, size.height / 2f)) } }
@@ -470,75 +366,26 @@ internal fun GlassMorph(
                         val from = ends.from
                         if (from.width < 1f || from.height < 1f) return@graphicsLayer
                         val push = anchor?.nudge?.value ?: Offset.Zero
-                        translationX = push.x
-                        translationY = push.y
-                        val glassy = anchor?.glassy == true
                         val w = closing.value
-                        val t = since(p)
-                        // A painted button has only its words or icon here: the body is the glass.
-                        val painted = skin != null
-                        val shrink = 1f - 0.22f * smooth(p / FaceGone) * (1f - w)
+                        val body = ends.pose(p, corner.toPx(), push)
+                        val home = from.center + push
+                        translationX = push.x + ((body.left + body.right) / 2f - home.x) * w
+                        translationY = push.y + ((body.top + body.bottom) / 2f - home.y) * w
+                        val fit = minOf((body.right - body.left) / from.width, (body.bottom - body.top) / from.height, 1f)
+                        val shrink = lerp(1f - 0.22f * smooth(p / FaceGone), fit, w)
                         scaleX = shrink
                         scaleY = shrink
-                        // A round button with a fill of its own lies exactly over the drop and takes its
-                        // colour over gradually. Its small disc on a bigger white drop read as two things.
-                        val wears = w >= 0.5f && ends.round && !glassy && !painted
-                        // A painted capsule's words are there as soon as the drop is, seen through it.
-                        val back = if (painted && !ends.round) smooth((t - 145f) / 50f) else smooth((t - 140f) / 70f)
-                        val gone = if (wears) 1f - smooth((t - 100f) / 160f) else lerp(smooth(p / FaceGone), 1f - back, w)
-                        // Coming home it stays to the end, on top of the button drawing itself again.
-                        alpha = if (p > (if (glassy || painted || w >= 0.5f) Unmoved else Handoff * 0.85f)) 1f - gone else 0f
-                        // A filled disc fades in sharp: blurred, it reads as a smudge of the wrong colour.
-                        val blur = if (wears) 0f else lerp(smooth(p / (FaceGone * 0.6f)) * 14f, (1f - smooth((t - 160f) / 80f)) * 8f, w).dp.toPx()
-                        // Coming home the drawing is not shrunk: the returning source uncovers it.
-                        val window = if (w >= 0.5f && !ends.round && !painted) ends.returning(t, push) else null
-                        // (A glass button's words are uncovered by the source growing back. A painted
-                        // capsule's are too, bent into the drop's rim by the lens rather than cut off.)
-                        // Into a round button the icon does not wait there: it rides the drop home.
-                        if (w >= 0.5f && ends.round) {
-                            val drop = ends.falling(t, 0f, push)
-                            val behind = if (wears) 1f else 1f - track(t, 140 to 0.3f, 183 to 0.68f, 216 to 0.85f, 260 to 1f)
-                            // Never squeezed to the drop's outline, or its icon and line go out of shape.
-                            if (wears) {
-                                val grow = minOf((drop.right - drop.left) / from.width, (drop.bottom - drop.top) / from.height)
-                                scaleX = grow
-                                scaleY = grow
-                            }
-                            val home = from.center + push
-                            translationX += ((drop.left + drop.right) / 2f - home.x) * behind
-                            translationY += ((drop.top + drop.bottom) / 2f - home.y) * behind
-                            // And lands with it, a touch past its place.
-                            val past = (travelled(t) - 1f).coerceAtLeast(0f)
-                            if (!wears) {
-                                translationX += (home.x - ends.card.center.x) * past
-                                translationY += (home.y - ends.card.center.y) * past
-                            }
-                        }
-                        clip = window != null
-                        if (window != null) {
-                            shape = Window(window.translate(-from.left - push.x, -from.top - push.y), window.height / 2f)
-                        } else {
-                            shape = RectangleShape
-                        }
+                        val gone = smooth(p / lerp(FaceGone, 0.5f, w))
+                        val glassy = anchor?.glassy == true
+                        alpha = if (p > (if (glassy || skin != null || w >= 0.5f) Unmoved else Handoff * 0.85f)) 1f - gone else 0f
+                        val blur = (smooth(p / (lerp(FaceGone, 0.5f, w) * 0.6f)) * 12f).dp.toPx()
                         val soft = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blur > 0.5f) {
                             BlurEffect(blur, blur, TileMode.Decal)
                         } else {
                             null
                         }
                         val round = size.minDimension / 2f
-                        // The words of a painted capsule lie in the drop as it widens to both sides,
-                        // melted at its rim; the lens lets go once the button is nearly whole.
-                        val drop = if (painted && w >= 0.5f && !ends.round) ends.returning(t, push) else null
-                        val melted = if (drop == null) {
-                            lens.effect(this, listOf(Rect(Offset.Zero, size) to round), bulge(p) * (1f - w))
-                        } else {
-                            val inside = drop.translate(-from.left - push.x, -from.top - push.y)
-                            lens.effect(
-                                this, listOf(inside to inside.height / 2f),
-                                1f - smooth((t - 220f) / 140f), deep = 12.dp, strength = 0.7f, swell = 0f
-                            )
-                        }
-                        renderEffect = lensed(melted, soft)
+                        renderEffect = lensed(lens.effect(this, listOf(Rect(Offset.Zero, size) to round), bulge(p) * (1f - w)), soft)
                     }
                     .drawBehind {
                         if (skin != null) {

@@ -57,6 +57,15 @@ The default is nearly clear: the tint gives the colour and the legibility, not f
 - A shader that fails to compile throws when `RuntimeShader(...)` is constructed, so open every glass screen once.
 - `graphicsLayer` transforms do not re-fire `onGloballyPositioned`; compute positions with `localPositionOf` at draw time, as `offsetFrom` does.
 
+## A body of water (`energy/VoiceGlassWave.kt`)
+
+A panel that is solid where the words are and liquid glass along its lower edge. What made it read right:
+
+- Water thin at the sides (22 dp) and thick in the middle (up to about 90 dp). Thick corners read as a wide band, not a drop.
+- Nothing shows through above the water: the solid part is fully opaque. A surface at 0.97 still lets dark text ghost through.
+- The change from lens to solid is two things together: what is seen through the water loses focus on its way up (a disc of 24 taps, up to 22 dp), and the surface colour comes on over about 64 dp. A short fade over sharp content looks like a curtain.
+- Barely blur the lens itself (1.5 dp), bend hard at the rim (bevel 46 dp, factor 2.3), or there is nothing to see refracting.
+
 ## Alternatives
 `io.github.kyant0:backdrop` (Apache-2.0, github.com/Kyant0/AndroidLiquidGlass) is a library with the same idea for Compose Multiplatform. The kit does not use it. Check its current API before proposing it.
 

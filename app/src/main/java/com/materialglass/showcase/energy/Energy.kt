@@ -125,9 +125,9 @@ half4 main(float2 p) {
     float fade = smoothstep(0.0, 1.0, 1.0 - side);
     // A stretch that is short, just born or nearly gone, is faint all over: no bright stub is left.
     float body = smoothstep(0.0, 0.42, ahead + behind - 0.07);
-    float w = unit * (0.5 + 1.7 * fade);
+    float w = unit * (0.8 + 3.4 * fade);
     float core = exp(-(d * d) / (w * w));
-    float halo = exp(-d / (unit * soft * (3.0 + 11.0 * fade))) * (inside ? 0.22 : 0.62);
+    float halo = exp(-d / (unit * soft * (4.0 + 12.0 * fade))) * (inside ? 0.7 : 0.72);
     // Gone before it reaches the edge of what it is drawn in.
     halo *= 1.0 - smoothstep(7.0 * unit * soft, 16.0 * unit * soft, d);
     float a = clamp((core + halo) * fade * power * body, 0.0, 1.0);
@@ -169,6 +169,36 @@ half4 main(float2 p) {
 }
 """
 
+/**
+ * Light along the whole edge of the screen, all of it at once, as an assistant that has been called.
+ * Its colours keep moving round and its thickness swells here and there.
+ */
+private const val HALO = WHEEL + """
+uniform float2 size;
+uniform float radius;
+uniform float time;
+uniform float power;
+uniform float depth;
+half4 main(float2 p) {
+    float2 q = p - size * 0.5;
+    float2 k = abs(q) - size * 0.5 + radius;
+    float sd = length(max(k, 0.0)) + min(max(k.x, k.y), 0.0) - radius;
+    float inside = max(-sd, 0.0);
+    float turn = atan(q.y / size.y, q.x / size.x) / 6.2831853;
+    float round = turn * 6.2831853;
+    // Whole numbers of waves round the screen, so there is no seam where the angle wraps.
+    float wave = 0.5 * sin(round * 3.0 + time * 2.1) + 0.5 * sin(round * 5.0 - time * 1.4);
+    float reach = depth * (1.0 + 0.45 * wave);
+    float bloom = exp(-inside / reach);
+    float line = exp(-inside * inside / (reach * reach * 0.07));
+    half3 col = wheel(turn + time * 0.14 + 0.07 * wave);
+    col = mix(col, half3(1.0), line * 0.28);
+    float a = clamp((bloom * 0.72 + line * 0.85) * power, 0.0, 1.0);
+    a = clamp(a + noise(p) / 160.0 * step(0.004, a), 0.0, 1.0);
+    return half4(col * a, a);
+}
+"""
+
 private val Shaders = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
 /** The shader programs, compiled once per place that draws them. */
@@ -176,6 +206,28 @@ class EnergyPaint internal constructor() {
     private val aurora = if (Shaders) Program(AURORA) else null
     private val comet = if (Shaders) Program(COMET) else null
     private val rim = if (Shaders) Program(RIM) else null
+    private val halo = if (Shaders) Program(HALO) else null
+
+    /** [radius] is the corner of the screen; [depth] how far in the light reaches. */
+    fun DrawScope.halo(time: Float, power: Float, radius: Float, depth: Float) {
+        if (power <= 0.001f) return
+        val program = halo
+        if (program != null && Build.VERSION.SDK_INT >= 33) {
+            drawRect(program.brush {
+                setFloatUniform("size", size.width, size.height)
+                setFloatUniform("radius", radius)
+                setFloatUniform("time", time)
+                setFloatUniform("power", power)
+                setFloatUniform("depth", depth)
+            })
+        } else {
+            val wide = 3.dp.toPx()
+            drawRoundRect(
+                Brush.sweepGradient(EnergyColor.Wheel), Offset(wide / 2, wide / 2), Size(size.width - wide, size.height - wide),
+                CornerRadius(radius), style = Stroke(wide), alpha = power.coerceIn(0f, 1f)
+            )
+        }
+    }
 
     fun DrawScope.aurora(shift: Float, power: Float, reach: Float = 0.45f, spread: Float = 0.72f, bowl: Float = 0f) {
         if (power <= 0.001f) return

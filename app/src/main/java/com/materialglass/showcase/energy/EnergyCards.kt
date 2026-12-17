@@ -1,18 +1,13 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package com.materialglass.showcase.energy
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import com.materialglass.showcase.ui.softBorder
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import com.materialglass.showcase.glass.isLightSurface
+import com.materialglass.showcase.glass.liquidTouch
+import com.materialglass.showcase.glass.liquidTug
+import com.materialglass.showcase.glass.rememberGlassBackdrop
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -32,9 +27,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Email
 import androidx.compose.material.icons.rounded.ManageSearch
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +40,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -64,29 +56,41 @@ fun EnergyAiChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val scheme = MaterialTheme.colorScheme
     val paint = rememberEnergyPaint()
     val clock = rememberSeconds()
-    Row(
-        modifier
-            .height(48.dp)
-            // Every few seconds the light runs once round the chip.
-            .drawBehind {
-                val k = ((clock.floatValue % 3.4f) / 2.2f).coerceAtMost(1f)
-                val light = Stretch(tail = ramp(k, 0.22f, 1f), head = ramp(k, 0f, 0.72f))
-                with(paint) {
-                    comet(
-                        Rect(Offset.Zero, size), light.at, light.ahead, light.behind, 0.2f + k * 0.3f,
-                        power = ramp(k, 0f, 0.22f) * (1f - ramp(k, 0.55f, 1f))
-                    )
-                }
-                drawRoundRect(scheme.surfaceContainerHigh, cornerRadius = CornerRadius(size.height / 2))
-            }
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 22.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(20.dp), tint = scheme.onSurface)
-        Text(label, style = MaterialTheme.typography.titleSmall, color = scheme.onSurface, softWrap = false)
+    val sweep: DrawScope.(Float, Float) -> Unit = { strength, soft ->
+        val k = ((clock.floatValue % 3.4f) / 2.2f).coerceAtMost(1f)
+        val light = Stretch(tail = ramp(k, 0.22f, 1f), head = ramp(k, 0f, 0.72f))
+        with(paint) {
+            comet(
+                Rect(Offset.Zero, size), light.at, light.ahead, light.behind, 0.2f + k * 0.3f,
+                power = strength * ramp(k, 0f, 0.22f) * (1f - ramp(k, 0.55f, 1f)),
+                soft = soft
+            )
+        }
+    }
+    val under = rememberGlassBackdrop()
+    val ground = energyGround(scheme.surfaceContainer)
+    Box(modifier.liquidTug(maxX = 10.dp, maxY = 8.dp, grab = true), propagateMinConstraints = true) {
+        // Every few seconds the light runs once round the chip, and the glass bends it as it passes.
+        Box(Modifier.matchParentSize().energyUnder(under, ground).drawBehind {
+            glassBed(Rect(Offset.Zero, size), size.height / 2, ground)
+            sweep(1f, 1f)
+        })
+        Row(
+            Modifier
+                .height(48.dp)
+                .energyGlass(under, 24.dp, MeltBase, meltStyle())
+                .clip(CircleShape)
+                .drawBehind { sweep(MeltPower, MeltSpread) }
+                .liquidTouch()
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = 22.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(20.dp), tint = scheme.onSurface)
+            Text(label, style = MaterialTheme.typography.titleSmall, color = scheme.onSurface, softWrap = false)
+        }
     }
 }
 
@@ -94,16 +98,37 @@ fun EnergyAiChip(label: String, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun EnergyStatusPill(status: String, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    Row(
-        modifier
-            .clip(CircleShape)
-            .background(scheme.surfaceContainerLowest)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(Icons.Rounded.ManageSearch, null, Modifier.size(20.dp), tint = EnergyColor.Blue)
-        EnergyRollText(status, MaterialTheme.typography.bodyLarge, EnergyColor.Blue)
+    // On a surface that can be looked through it is glass over that surface; alone, over its own light.
+    val scene = LocalEnergyBackdrop.current
+    val own = rememberGlassBackdrop()
+    // The deep blue sinks into dark glass; its brighter neighbour reads on it.
+    val blue = if (isLightSurface()) EnergyColor.Blue else Color(0xFF9CC4FF)
+    val dense = if (isLightSurface()) 0.74f else 0.86f
+    val ground = energyGround(scheme.surfaceContainer)
+    Box(modifier, propagateMinConstraints = true) {
+        if (scene == null) {
+            Box(Modifier.matchParentSize().energyUnder(own, ground).drawBehind {
+                glassBed(Rect(Offset.Zero, size), size.height / 2, ground)
+            })
+        }
+        Row(
+            Modifier
+                // Over a scene, which may be dark or busy, the glass is the bars' own near white.
+                .then(
+                    if (scene == null) Modifier.energyGlass(own, 26.dp, dense)
+                    else Modifier.energyGlass(scene, 26.dp, dense)
+                )
+                // Alone on a light page, or a light card, it needs a line round it.
+                .then(if (scene == null && isLightSurface()) Modifier.border(softBorder(), CircleShape) else Modifier)
+                // The words change under the glass's own outline, never past it.
+                .clip(CircleShape)
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.ManageSearch, null, Modifier.size(20.dp), tint = blue)
+            EnergyRollText(status, MaterialTheme.typography.bodyLarge, blue)
+        }
     }
 }
 
@@ -111,22 +136,29 @@ fun EnergyStatusPill(status: String, modifier: Modifier = Modifier) {
 @Composable
 fun EnergyDotsLoader(modifier: Modifier = Modifier) {
     val clock = rememberSeconds()
-    Canvas(modifier.size(64.dp, 120.dp)) {
-        val now = clock.floatValue
-        val count = 7
-        repeat(count) { i ->
-            val x = (i / count.toFloat() + now * 0.42f) % 1f
-            // Slow and close together at the top, quick at the bottom.
-            val y = size.height * (0.35f * x + 0.65f * x * x)
-            val tall = (3f + 9f * ramp(x, 0f, 0.7f)).dp.toPx()
-            val wide = tall + ramp(x, 0.62f, 0.86f) * 24.dp.toPx()
-            drawRoundRect(
-                androidx.compose.ui.graphics.lerp(EnergyColor.Green, EnergyColor.Cyan, x),
-                Offset((size.width - wide) / 2, y - tall / 2),
-                Size(wide, tall),
-                CornerRadius(tall / 2),
-                alpha = ramp(x, 0f, 0.12f) * (1f - ramp(x, 0.88f, 1f))
-            )
+    val under = rememberGlassBackdrop()
+    val ground = energyGround(MaterialTheme.colorScheme.surfaceContainer)
+    Box(modifier.size(88.dp, 132.dp)) {
+        val scene = LocalEnergyBackdrop.current
+        if (scene == null) Box(Modifier.matchParentSize().energyUnder(under, ground))
+        Box(Modifier.matchParentSize().energyGlass(scene ?: under, 32.dp))
+        Canvas(Modifier.matchParentSize().padding(vertical = 8.dp)) {
+            val now = clock.floatValue
+            val count = 7
+            repeat(count) { i ->
+                val x = (i / count.toFloat() + now * 0.42f) % 1f
+                // Slow and close together at the top, quick at the bottom.
+                val y = size.height * (0.35f * x + 0.65f * x * x)
+                val tall = (3f + 9f * ramp(x, 0f, 0.7f)).dp.toPx()
+                val wide = tall + ramp(x, 0.62f, 0.86f) * 24.dp.toPx()
+                drawRoundRect(
+                    androidx.compose.ui.graphics.lerp(EnergyColor.Green, EnergyColor.Cyan, x),
+                    Offset((size.width - wide) / 2, y - tall / 2),
+                    Size(wide, tall),
+                    CornerRadius(tall / 2),
+                    alpha = ramp(x, 0f, 0.12f) * (1f - ramp(x, 0.88f, 1f))
+                )
+            }
         }
     }
 }
@@ -135,55 +167,33 @@ fun EnergyDotsLoader(modifier: Modifier = Modifier) {
 @Composable
 fun EnergyGlowCard(
     modifier: Modifier = Modifier,
-    power: Float = 0.9f,
+    power: Float = 1.15f,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
     val paint = rememberEnergyPaint()
     val clock = rememberSeconds()
-    Column(
-        modifier
-            .clip(RoundedCornerShape(28.dp))
-            .background(scheme.surfaceContainerHigh)
-            .drawBehind {
-                with(paint) {
+    val under = rememberGlassBackdrop()
+    val ground = energyGround(scheme.surfaceContainer)
+    Box(modifier, propagateMinConstraints = true) {
+        Box(Modifier.matchParentSize().energyUnder(under, ground).drawBehind {
+            glassBed(Rect(Offset.Zero, size), 28.dp.toPx(), ground)
+        })
+        Column(
+            Modifier
+                .energyGlass(LocalEnergyBackdrop.current ?: under, 28.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .drawBehind {
                     // The colour drifts from blue through lavender to pink and back.
                     val now = clock.floatValue
-                    rim(Down + sin(now * 0.8f) * 0.6f, 0.9f + 0.11f * sin(now * 0.6f), 0.12f, power, 28.dp.toPx(), 26.dp.toPx())
+                    with(paint) {
+                        rim(Down + sin(now * 0.8f) * 0.6f, 0.9f + 0.11f * sin(now * 0.6f), 0.4f, power, 28.dp.toPx(), 11.dp.toPx())
+                    }
                 }
-            }
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        content = content
-    )
-}
-
-/** A long task: a shape that keeps morphing while it works, how far it is, and what can be done. */
-@Composable
-fun EnergyTaskCard(title: String, progress: Float, onStop: () -> Unit, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val shown by animateFloatAsState(progress, spring(1f, 60f), label = "progress")
-    val done = progress >= 1f
-    EnergyGlowCard(modifier.fillMaxWidth(), power = if (done) 0.35f else 0.9f) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
-                if (done) Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(32.dp), tint = EnergyColor.Blue)
-                else LoadingIndicator(Modifier.size(56.dp), color = EnergyColor.Blue)
-            }
-            Column(Modifier.weight(1f)) {
-                EnergyRollText(if (done) "Sudah siap" else title, MaterialTheme.typography.titleMedium, scheme.onSurface)
-                EnergyRollText("${(shown * 100).toInt().coerceIn(0, 100)}% selesai", MaterialTheme.typography.bodySmall, scheme.onSurfaceVariant)
-            }
-        }
-        Canvas(Modifier.fillMaxWidth().height(6.dp)) {
-            val round = CornerRadius(size.height / 2)
-            drawRoundRect(scheme.onSurface.copy(alpha = 0.12f), cornerRadius = round)
-            drawRoundRect(EnergyColor.Blue, size = Size(size.width * shown.coerceIn(0f, 1f), size.height), cornerRadius = round)
-        }
-        Box(
-            Modifier.align(Alignment.End).clip(CircleShape).clickable(role = Role.Button, onClick = onStop)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) { EnergyRollText(if (done) "Ulangi" else "Hentikan", MaterialTheme.typography.labelLarge, scheme.primary) }
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            content = content
+        )
     }
 }
 
@@ -192,12 +202,13 @@ fun EnergyTaskCard(title: String, progress: Float, onStop: () -> Unit, modifier:
 fun EnergyAnswerCard(answer: String, source: String, from: String, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(scheme.surfaceContainerLowest.copy(alpha = 0.92f)).padding(16.dp),
+        modifier.fillMaxWidth().energyFilm(RoundedCornerShape(24.dp), alpha = 0.78f).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         EnergyRevealText(answer, MaterialTheme.typography.titleMedium, scheme.onSurface)
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerHigh).padding(12.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(scheme.surfaceContainerHigh)
+                .border(softBorder(), RoundedCornerShape(16.dp)).padding(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
