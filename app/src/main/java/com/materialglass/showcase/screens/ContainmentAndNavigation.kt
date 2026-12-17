@@ -104,7 +104,10 @@ fun ContainmentPage(onBack: () -> Unit) {
     var sheetProgress by remember { mutableFloatStateOf(0f) }
     val page = rememberGlassBackdrop()
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    // Painted only while the sheet shows it: a page a card opened must have nothing opaque of its own,
+    // or it covers the card's surface on the way back.
+    val stepped = sheet || sheetProgress > 0f
+    Box(Modifier.fillMaxSize().then(if (stepped) Modifier.background(Color.Black) else Modifier)) {
         // The page steps back while the sheet is up, as on iOS.
         Box(
             Modifier
@@ -116,7 +119,7 @@ fun ContainmentPage(onBack: () -> Unit) {
                     clip = sheetProgress > 0f
                     shape = RoundedCornerShape(32.dp * sheetProgress)
                 }
-                .glassBackdrop(page, MaterialTheme.colorScheme.background)
+                .glassBackdrop(page, if (stepped) MaterialTheme.colorScheme.background else Color.Transparent)
         ) {
             ContainmentContent(onBack) { sheet = true }
         }

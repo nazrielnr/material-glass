@@ -43,7 +43,8 @@ On light surfaces the renderer weakens refraction to 0.6x and dispersion to 0.4x
 The default is nearly clear: the tint gives the colour and the legibility, not frost. The blur of every style is multiplied by `frostAmount()`, which follows `LocalGlassOpacity`: none at clear, as above by default, five times at fully tinted. Over busy text a clear bar competes with its labels; that is what the tinted end of the setting is for.
 
 ## Components
-- `Modifier.liquidGlass(backdrop, cornerRadius, tint, style)`: a glass body for any composable. Paint no background on it.
+- `Modifier.liquidGlass(backdrop, cornerRadius, tint, style)`: a glass body for any composable. Paint no background on it. `glassTint()` is the tint of bars and buttons; `isLightSurface()` tells which theme the glass is on.
+- `Modifier.liquidGlassBodies(backdrop, style) { size -> listOf(GlassShape(rect, radius, tint)) }`: overlapping bodies drawn as one piece of glass, for a body whose corners differ.
 - `GlassIconButton`, `GlassButton`: with press light and rubber band.
 - `LiquidSwitcher(count, selectedIndex, onSelect, backdrop)`: tab bar, rail or sidebar; tap moves the droplet, hold lifts it into a lens. The lens samples a recording of the page with the control over it (`lensSourceOver`). Its `item` slot is composed twice (see "Press lens" in components.md), so it must have no side effects, and takes its ink from `selected` and `LocalLensHeld`.
 - `LiquidMerge`: two bodies and a smooth union; a demo, not a production control.

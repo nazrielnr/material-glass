@@ -38,18 +38,75 @@ Keep the Material component's job, colours, semantics and press behaviour; give 
 | (small counts) | `Stepper` | ui |
 | Date picker / time picker | `GlassCalendar` / `WheelPicker` | ui |
 | Text field, secure field | `FormField` rows in a `GroupedList`; put the error text under the group | ui |
+| Single field with floating label, unit, helper | `LabeledField` | ui |
+| Input bar (chat composer) | `SoftInputBar`, or `ExpressiveInputBar` for the Material 3 `TextField` | ui |
+
+One call of every component is in [usage.md](usage.md). Ready code for the compositions (mini player, separate action, folding bar, morphing controls, floating status) is in [recipes.md](recipes.md).
 
 Assistant and generative AI pieces (prompt bar, voice pop-up, voice panel, glowing buttons) have their own kit in `energy/`: see [energy.md](energy.md).
 
-## Swipeable places
+## One bar for all places
 
-Tabs that are whole screens go in a `HorizontalPager`, inside the content the backdrop records. Give `LiquidTabBar` both links, or the pill and the pages drift apart:
+One `LiquidTabBar` (or rail, or sidebar) for the app, a sibling of the place being shown. The places hold no bar of their own.
+
+The skeleton below shows the layers only. For places that are whole screens, put the pager of "Swipeable places" where `Place(tab)` is: that is the default, and the full screen is in [architecture.md](architecture.md), "Places". A plain switch like this one is for a rail or sidebar beside a wide pane.
 
 ```kotlin
-LiquidTabBar(places, pager.currentPage, { scope.launch { pager.animateScrollToPage(it) } }, backdrop,
-    position = { pager.currentPage + pager.currentPageOffsetFraction },   // the pill rides the swipe
-    onDrag = { at -> pager.scrollToPage(at.roundToInt(), at - at.roundToInt()) })   // the pages ride a held pill
+@Composable
+fun MainScreen(places: List<LiquidItem>) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val backdrop = rememberGlassBackdrop()          // what the bar and the overlays sample
+    val overlays = remember { OverlayHost() }
+    val saved = rememberSaveableStateHolder()       // each place keeps its scroll
+    val background = MaterialTheme.colorScheme.background
+
+    CompositionLocalProvider(LocalOverlayHost provides overlays) {
+        Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().glassBackdrop(backdrop, background)) {
+                saved.SaveableStateProvider(tab) { Place(tab) }
+            }
+            LiquidTabBar(
+                places, tab, { tab = it }, backdrop,
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            )
+            GlassOverlayLayer(overlays, backdrop)   // after the bar, or menus draw under it
+        }
+    }
+}
 ```
+
+- A `BackHandler` here (back to the first place) is `enabled = isTop && tab != 0`, or it takes the back press of the page pushed above ([architecture.md](architecture.md), "Back").
+- A place keeps its own inner backdrop for its blur edges and glass buttons, as in the skeleton in SKILL.md. It draws no tab bar and no `GlassOverlayLayer`, and pads its end by the height of the bar.
+- A `LiquidSheet` belongs at this level too, after the bar; inside a place the bar draws over it.
+- A screen pushed over the places (`PushStack`) covers the bar with them; this whole `MainScreen` is one entry of the stack.
+
+## Swipeable places
+
+The default for tabs on a phone: swipe the screen, tap the bar, or hold it and drag, and the screen follows. Tabs that are whole screens go in a `HorizontalPager`, inside the content the backdrop records. The pill rides the pages only while a finger swipes them; after a tap it travels on its own spring, as every other bar's does. So pass `position` only after a drag, and `targetPage` as the selection:
+
+```kotlin
+@Composable
+fun PagerWithBar(places: List<LiquidItem>, pager: PagerState, backdrop: GlassBackdrop, modifier: Modifier = Modifier) {
+    val scope = rememberCoroutineScope()
+    val dragged by pager.interactionSource.collectIsDraggedAsState()
+    var swiped by remember { mutableStateOf(false) }
+    LaunchedEffect(dragged) { if (dragged) swiped = true }
+    val pages = { pager.currentPage + pager.currentPageOffsetFraction }
+    LiquidTabBar(
+        places, pager.targetPage,
+        {
+            swiped = false
+            scope.launch { pager.animateScrollToPage(it) }
+        },
+        backdrop, modifier,
+        position = if (swiped) pages else null,
+        onDrag = { at -> pager.scrollToPage(at.roundToInt(), at - at.roundToInt()) }   // the pages ride a held pill
+    )
+}
+```
+
+Give the pager `beyondViewportPageCount = places.size - 1`, so a page is never built in the middle of a swipe.
 
 ## Floating overlays
 

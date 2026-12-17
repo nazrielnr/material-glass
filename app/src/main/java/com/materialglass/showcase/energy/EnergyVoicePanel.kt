@@ -103,7 +103,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /*
- * The voice panel of the AOL app: one body of liquid glass across the top. It opens out of a point at
+ * The voice panel: one body of liquid glass across the top. It opens out of a point at
  * the top centre and listens, gathers into a droplet while it works, and pours open again to answer.
  * Something to be saved ends in a tick, the droplet flies off and a sheet comes up to confirm it.
  * The conversation is simulated; no microphone or model is used.

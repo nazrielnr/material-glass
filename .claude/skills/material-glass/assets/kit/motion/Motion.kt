@@ -19,6 +19,18 @@ object Motion {
     /** Screen push and pop: critically damped, no bounce at the screen edge. */
     fun push(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 320f, visibilityThreshold = Fine)
 
+    /**
+     * Where a card's zoom may stop: its ends are about 1500 px apart, so this snaps under 2 px, and
+     * the spring is spared a long crawl that shows in small type.
+     */
+    private const val Settled = 0.001f
+
+    /** A card growing into a screen: no overshoot, or its words arrive, pass their place and return. */
+    fun grow(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 340f, visibilityThreshold = Settled)
+
+    /** And back into its card: no bounce, the card must not wobble when it lands. */
+    fun shrink(): FiniteAnimationSpec<Float> = spring(dampingRatio = 1f, stiffness = 420f, visibilityThreshold = Settled)
+
     /** Sheets: settles fast with a hair of overshoot. */
     fun sheet(): FiniteAnimationSpec<Float> = spring(dampingRatio = 0.86f, stiffness = 300f, visibilityThreshold = Fine)
 }

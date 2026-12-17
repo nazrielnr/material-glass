@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -40,21 +41,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.materialglass.showcase.glass.LiquidMenu
 import com.materialglass.showcase.glass.LiquidMenuItem
 import com.materialglass.showcase.glass.MenuAnchor
 import com.materialglass.showcase.glass.menuAnchor
+import com.materialglass.showcase.ui.ExpressiveInputBar
 import com.materialglass.showcase.ui.FormField
 import com.materialglass.showcase.ui.GlassCalendar
 import com.materialglass.showcase.ui.GlassSlider
 import com.materialglass.showcase.ui.GlassSwitch
 import com.materialglass.showcase.ui.GroupedList
+import com.materialglass.showcase.ui.LabeledField
 import com.materialglass.showcase.ui.ListRow
 import com.materialglass.showcase.ui.SectionHeader
 import com.materialglass.showcase.ui.SelectMark
 import com.materialglass.showcase.ui.SoftButton
 import com.materialglass.showcase.ui.SoftButtonStyle
+import com.materialglass.showcase.ui.SoftInputBar
 import com.materialglass.showcase.ui.Stepper
 import com.materialglass.showcase.ui.WheelPicker
 import com.materialglass.showcase.ui.softBorder
@@ -153,6 +158,17 @@ fun SelectionPage(onBack: () -> Unit) = GlassPage("Selection", onBack) {
     }
 }
 
+/** What an input bar last sent, so pressing send has a visible result. */
+@Composable
+private fun SentLine(sent: String) {
+    if (sent.isNotEmpty()) {
+        Text(
+            "Terkirim: $sent", style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
 /** A section whose block is its own surface, so it is not wrapped in a card. */
 @Composable
 private fun Column(title: String, rule: String, content: @Composable () -> Unit) {
@@ -185,6 +201,26 @@ fun InputsPage(onBack: () -> Unit) = GlassPage("Text inputs", onBack) {
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error
             )
         }
+    }
+    Demo("Field berlabel", "Label naik ke garis saat diisi. Satuan di ujung, petunjuk di bawah.") {
+        var weight by remember { mutableStateOf("") }
+        val wrong = weight.isNotEmpty() && (weight.replace(',', '.').toFloatOrNull() ?: 0f) !in 20f..300f
+        LabeledField(
+            "Berat badan", weight, { weight = it }, suffix = "kg",
+            helper = if (wrong) "Isi angka 20 sampai 300" else "Timbang pagi hari, sebelum sarapan",
+            error = wrong,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+        )
+    }
+    Demo("Input bar", "Gaya proyek: pil bergaris. Tombol kirim muncul saat ada teks.") {
+        var sent by remember { mutableStateOf("") }
+        SentLine(sent)
+        SoftInputBar({ sent = it })
+    }
+    Demo("Input bar Expressive", "TextField Material 3 Expressive dengan gerak yang sama.") {
+        var sent by remember { mutableStateOf("") }
+        SentLine(sent)
+        ExpressiveInputBar({ sent = it })
     }
     Demo("Pull to refresh", "Tarik daftar di bawah.") {
         var busy by remember { mutableStateOf(false) }

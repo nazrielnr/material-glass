@@ -70,12 +70,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextMotion
+import androidx.compose.ui.text.font.FontWeight
 import com.materialglass.showcase.glass.GlassIconButton
 import com.materialglass.showcase.glass.ProgressiveBlurEdge
 import com.materialglass.showcase.glass.glassBackdrop
 import com.materialglass.showcase.glass.rememberGlassBackdrop
 import com.materialglass.showcase.motion.Navigator
 import com.materialglass.showcase.motion.Route
+import com.materialglass.showcase.motion.ZoomSource
+import com.materialglass.showcase.motion.zoomShared
 import com.materialglass.showcase.ui.GroupedList
 import com.materialglass.showcase.ui.IconTile
 import com.materialglass.showcase.ui.ListRow
@@ -93,7 +97,7 @@ private val Categories = listOf(
     Entry("communication", "Communication", "Loading, progress, badge, banner", Icons.Rounded.Notifications, Color(0xFFF59E0B)),
     Entry("navigation", "Navigation", "Tab bar, rail, sidebar, search", Icons.Rounded.Explore, Color(0xFF8B5CF6)),
     Entry("selection", "Selection", "Switch, slider, chip, menu, tanggal", Icons.Rounded.Checklist, Color(0xFFF43F5E)),
-    Entry("inputs", "Text inputs", "Text field, secure field, refresh", Icons.Rounded.Keyboard, Color(0xFF06B6D4)),
+    Entry("inputs", "Text inputs", "Text field, input bar, refresh", Icons.Rounded.Keyboard, Color(0xFF06B6D4)),
     Entry("energy", "Energy", "Voice pop-up, prompt bar, tombol AI", Icons.Rounded.AutoAwesome, Color(0xFF3186FF))
 )
 
@@ -138,7 +142,7 @@ fun HomeScreen(navigator: Navigator, appearance: Appearance) {
             // All three stay composed, so a page is never built in the middle of a swipe.
             HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 2) { page ->
                 when (page) {
-                    0 -> ComponentList { navigator.push(Route(it)) }
+                    0 -> ComponentList(navigator) { navigator.push(Route(it)) }
                     1 -> GlassLab()
                     else -> MotionLab(navigator)
                 }
@@ -201,7 +205,7 @@ fun HomeScreen(navigator: Navigator, appearance: Appearance) {
 }
 
 @Composable
-private fun ComponentList(open: (String) -> Unit) {
+private fun ComponentList(navigator: Navigator, open: (String) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 84.dp, bottom = 144.dp),
@@ -211,17 +215,28 @@ private fun ComponentList(open: (String) -> Unit) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Featured.forEach { entry ->
-                    SoftCard(Modifier.weight(1f), onClick = { open(entry.key) }) {
-                        Column(Modifier.padding(16.dp)) {
-                            IconTile(entry.icon, entry.color, shape = CircleShape)
-                            Spacer(Modifier.height(16.dp))
-                            Text(entry.title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                            Text(
-                                entry.note,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1
-                            )
+                    // The card itself becomes the page; its title becomes the page's title.
+                    val id = "featured/${entry.key}"
+                    ZoomSource(navigator, id, Modifier.weight(1f)) {
+                        SoftCard(onClick = { navigator.push(Route(entry.key, from = id)) }) {
+                            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                                IconTile(entry.icon, entry.color, shape = CircleShape)
+                                Spacer(Modifier.height(16.dp))
+                                Text(
+                                    entry.title, Modifier.zoomShared("title"),
+                                    // The header's weight, so nothing changes as it travels. Animated: letters
+                                    // scale with the title instead of snapping to the pixel grid.
+                                    style = MaterialTheme.typography.titleMedium
+                                        .copy(fontWeight = FontWeight.Bold, textMotion = TextMotion.Animated),
+                                    maxLines = 1
+                                )
+                                Text(
+                                    entry.note,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }

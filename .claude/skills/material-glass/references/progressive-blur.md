@@ -10,7 +10,7 @@ Apple's HIG calls this the scroll edge effect: background content is blurred and
 - The shader returns transparent outside its box, or the recorded page smears outwards.
 
 Sizing:
-- Top: `status bar inset + 80.dp`. Do not use `statusBarsPadding()` on it; that leaves the clock over raw content.
+- Top: `status bar inset + 80.dp` under a floating top control, `+ 24.dp` on a page without one (a strip of 2 dp is a hard line). Do not use `statusBarsPadding()` on it; that leaves the clock over raw content.
 - Bottom with a floating tab bar: `navigation bar inset + 128.dp`. Without a bar: 48 dp.
 
 ## Mistakes that showed on screen

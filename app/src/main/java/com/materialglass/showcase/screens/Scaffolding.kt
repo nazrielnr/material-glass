@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -33,10 +34,13 @@ import com.materialglass.showcase.glass.OverlayHost
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextMotion
 import com.materialglass.showcase.glass.GlassIconButton
 import com.materialglass.showcase.glass.ProgressiveBlurEdge
 import com.materialglass.showcase.glass.glassBackdrop
 import com.materialglass.showcase.glass.rememberGlassBackdrop
+import com.materialglass.showcase.motion.zoomContent
+import com.materialglass.showcase.motion.zoomShared
 
 /**
  * The layout every page follows, back to front: the content (solid, records the backdrop),
@@ -58,18 +62,21 @@ fun GlassPage(
         Column(
             Modifier
                 .fillMaxSize()
+                .zoomContent()
                 .glassBackdrop(backdrop, background)
+                // The keyboard shrinks the page, so the focused field scrolls above it.
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 84.dp, bottom = 64.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) { CompositionLocalProvider(LocalOverlayHost provides overlays) { content() } }
-        ProgressiveBlurEdge(backdrop, background, Modifier.fillMaxWidth().height(statusBar + 80.dp))
+        ProgressiveBlurEdge(backdrop, background, Modifier.zoomContent().fillMaxWidth().height(statusBar + 80.dp))
         ProgressiveBlurEdge(
             backdrop,
             background,
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationBar + 48.dp),
+            Modifier.align(Alignment.BottomCenter).zoomContent().fillMaxWidth().height(navigationBar + 48.dp),
             fromTop = false
         )
         Row(
@@ -80,9 +87,13 @@ fun GlassPage(
                 if (modal) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
                 if (modal) "Tutup" else "Kembali",
                 backdrop,
+                Modifier.zoomContent(),
                 onClick = onBack
             )
-            Text(title, Modifier.padding(start = 16.dp), style = MaterialTheme.typography.titleLarge)
+            Text(
+                title, Modifier.padding(start = 16.dp).zoomShared("title"),
+                style = MaterialTheme.typography.titleLarge.copy(textMotion = TextMotion.Animated), maxLines = 1
+            )
         }
         GlassOverlayLayer(overlays, backdrop)
     }
