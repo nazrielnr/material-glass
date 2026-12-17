@@ -161,21 +161,26 @@ fun Modifier.zoomShared(name: String): Modifier = composed {
                     val held = zoom.held(full)
                     val s = window.width / full.width
                     val s0 = held.width / full.width
+                    // Where the part is drawn, which a layer of its own (a collapsed title) may have
+                    // moved and resized: [k] is that resize.
                     val at = screen.localPositionOf(here, Offset.Zero)
+                    val far = screen.localPositionOf(here, Offset(here.size.width.toFloat(), here.size.height.toFloat()))
+                    val k = (far.x - at.x) / here.size.width
+                    if (k <= 0f) return@graphicsLayer
                     val half = Offset(here.size.width / 2f, here.size.height / 2f)
                     // One straight line from its place in the header to its place on the card, and one
                     // straight change of size, both on the window's own clock. Anything else (a curve,
                     // a size tied to the window's width) passes its target and comes back: a bounce.
-                    val start = held.topLeft + (at + half) * s0
+                    val start = held.topLeft + (at + far) / 2f * s0
                     val end = card.topLeft + (there.center - anchor.origin)
                     val x = lerp(start.x, end.x, away)
                     val y = lerp(start.y, end.y, away)
                     // By width: the same words at two type sizes differ in width exactly as in size,
                     // while their line heights do not.
-                    val scale = lerp(s0, there.width / here.size.width, away) / s
+                    val scale = lerp(s0 * k, there.width / here.size.width, away) / s / k
                     transformOrigin = TransformOrigin(0f, 0f)
-                    translationX = (x - window.left) / s - at.x - half.x * scale
-                    translationY = (y - window.top) / s - at.y - half.y * scale
+                    translationX = ((x - window.left) / s - at.x) / k - half.x * scale
+                    translationY = ((y - window.top) / s - at.y) / k - half.y * scale
                     scaleX = scale
                     scaleY = scale
                 }

@@ -306,31 +306,65 @@ fun ComponentActivity.AppLook(content: @Composable (menu: @Composable () -> Unit
 
 ### A pushed page, or a modal one
 
+The title stands large under the back button and, as the page scrolls, goes up into the bar beside it, like Android's large top app bar with iOS's large title. One `Text`, scaled and moved by a layer that follows the scroll, so it never re-wraps; a scroll that stops half way goes on to one end. A page opened from a card takes the travelling title at whichever place it is in. Use this for every pushed or modal page.
+
 ```kotlin
+/** Where the large title rests, under the status bar, and where the middle of the bar is. */
+private val TitleTop = 72.dp
+private val BarMiddle = 32.dp
+
+/** The title's place beside the back button, measured from its place under it. */
+private val TitleAside = 60.dp
+
+/**
+ * The layout every page follows, back to front: the content (solid, records the backdrop),
+ * the progressive blur under the bar, then the floating glass controls. The title stands large under
+ * the back button and, as the page scrolls, goes up into the bar beside it.
+ */
 @Composable
-fun GlassPage(title: String, onBack: () -> Unit, modal: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+fun GlassPage(
+    title: String,
+    onBack: () -> Unit,
+    modal: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
     val backdrop = rememberGlassBackdrop()
     val overlays = remember { OverlayHost() }
     val background = MaterialTheme.colorScheme.background
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val density = LocalDensity.current
+    val large = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, textMotion = TextMotion.Animated)
+    // The same words at two sizes are one drawing scaled, so nothing re-wraps or snaps on the way.
+    val small = MaterialTheme.typography.titleLarge.fontSize.value / large.fontSize.value
+    val tall = with(density) { large.lineHeight.toDp() }
+    // How far the page scrolls before the title is in the bar.
+    val collapse = with(density) { (TitleTop + tall / 2 - BarMiddle).toPx() }.roundToInt()
+    val scroll = rememberScrollState()
+    SettleTitle(scroll, collapse)
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier
                 .fillMaxSize()
+                .zoomContent()
                 .glassBackdrop(backdrop, background)
                 // The keyboard shrinks the page, so the focused field scrolls above it.
                 .imePadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 84.dp, bottom = 64.dp),
+                .padding(start = 20.dp, end = 20.dp, top = TitleTop, bottom = 64.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) { CompositionLocalProvider(LocalOverlayHost provides overlays) { content() } }
-        ProgressiveBlurEdge(backdrop, background, Modifier.fillMaxWidth().height(statusBar + 80.dp))
+        ) {
+            // The title's room. The title itself is drawn above the blur, and follows the scroll.
+            Spacer(Modifier.height(tall))
+            CompositionLocalProvider(LocalOverlayHost provides overlays) { content() }
+        }
+        ProgressiveBlurEdge(backdrop, background, Modifier.zoomContent().fillMaxWidth().height(statusBar + 80.dp))
         ProgressiveBlurEdge(
-            backdrop, background,
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navigationBar + 48.dp),
+            backdrop,
+            background,
+            Modifier.align(Alignment.BottomCenter).zoomContent().fillMaxWidth().height(navigationBar + 48.dp),
             fromTop = false
         )
         Row(
@@ -340,11 +374,45 @@ fun GlassPage(title: String, onBack: () -> Unit, modal: Boolean = false, content
             GlassIconButton(
                 if (modal) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
                 if (modal) "Close" else "Back",
-                backdrop, onClick = onBack
+                backdrop,
+                Modifier.zoomContent(),
+                onClick = onBack
             )
-            Text(title, Modifier.padding(start = 16.dp), style = MaterialTheme.typography.titleLarge)
         }
+        Text(
+            title,
+            Modifier
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = TitleTop)
+                // Before zoomShared, which reads where this layer has put the title.
+                .graphicsLayer {
+                    val f = (scroll.value / collapse.toFloat()).coerceIn(0f, 1f)
+                    // Sideways first, so it has cleared the back button before it is level with it.
+                    val aside = 1f - (1f - f) * (1f - f) * (1f - f)
+                    transformOrigin = TransformOrigin(0f, 0.5f)
+                    translationX = TitleAside.toPx() * aside
+                    translationY = -minOf(scroll.value, collapse).toFloat()
+                    scaleX = lerp(1f, small, f)
+                    scaleY = scaleX
+                }
+                .zoomShared("title"),
+            style = large, maxLines = 1
+        )
         GlassOverlayLayer(overlays, backdrop)
+    }
+}
+
+/** A scroll that stops half way goes on to one end: the title rests large or in the bar. */
+@Composable
+private fun SettleTitle(scroll: ScrollState, collapse: Int) = LaunchedEffect(scroll, collapse) {
+    snapshotFlow { scroll.isScrollInProgress }.collect { moving ->
+        if (moving || scroll.value !in 1 until collapse || scroll.maxValue < collapse) return@collect
+        try {
+            scroll.animateScrollTo(if (scroll.value < collapse / 2) 0 else collapse)
+        } catch (taken: CancellationException) {
+            // A finger took the scroll over; only the effect's own end stops the watching.
+            currentCoroutineContext().ensureActive()
+        }
     }
 }
 ```

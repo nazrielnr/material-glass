@@ -17,7 +17,7 @@ Keep the Material component's job, colours, semantics and press behaviour; give 
 | Controls that change shape or split | `LiquidMorph` + `MorphBody` | glass |
 | Navigation rail | `LiquidRail` (`RailStyle.Icons` / `Labelled`) | glass |
 | Navigation drawer | `LiquidSidebar` | glass |
-| Top app bar | large title, no bar background; one action is a `GlassIconButton`, two or more are a `GlassButtonGroup` (split pill: round outside, 8 dp where they meet, 3 dp apart) | glass |
+| Top app bar | large title under the back button that goes up into the bar on scroll (`GlassPage`, usage.md), no bar background; one action is a `GlassIconButton`, two or more are a `GlassButtonGroup` (split pill: round outside, 8 dp where they meet, 3 dp apart) | glass |
 | Search bar | `LiquidSearchField` | glass |
 | Bottom sheet | `LiquidSheet`. Draws its own header: grabber, `title` in the middle, a glass close button at the right; do not repeat the title in `content` | glass |
 | Alert dialog | `LiquidAlert` | glass |

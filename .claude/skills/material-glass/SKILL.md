@@ -94,6 +94,7 @@ Box(Modifier.fillMaxSize()) {
 - Touch targets are at least 48 dp; icon-only controls have a content description.
 - Places of a bottom bar are a `HorizontalPager`: swipe the screen, then hold the bar and drag; the screen follows both ([architecture.md](references/architecture.md), "Places").
 - A card that opens a screen grows into it (`ZoomSource`), and back closes it into the card; check the title mid-way and at the landing.
+- A pushed or modal page has its title large under the back button, going up into the bar on scroll (`GlassPage`, [usage.md](references/usage.md)): scroll slowly, the title never touches the button and never rests half way.
 - A drag or hold gesture has a plain tap or accessibility-action equivalent.
 - Back (button and gesture) reverses exactly the transition that opened the screen. Open a page from a place that is not the first and press back: the page closes, the place stays. A `BackHandler` under a pushed page is `enabled = isTop && ...`.
 - A screen with a text field was tried with the keyboard up.

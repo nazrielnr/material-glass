@@ -167,7 +167,7 @@ The kit does not vibrate anywhere. If an app wants haptics, add them as a featur
 
 ## A card that becomes the screen
 
-The card grows to the window and the window shrinks back into it, with its title travelling to the header. **The default is the title alone**: the header carries no icon, and the card's icon and description stay part of the card and fade with it. To send them to the header as well, see "With the icon and description". `motion/Zoom.kt` and `motion/PushStack.kt`.
+The card grows to the window and the window shrinks back into it, with its title travelling to the page's large title. **The default is the title alone**: the header carries no icon, and the card's icon and description stay part of the card and fade with it. To send them to the header as well, see "With the icon and description". `motion/Zoom.kt` and `motion/PushStack.kt`.
 
 ```kotlin
 @Composable
@@ -189,29 +189,9 @@ fun ServiceCard(navigator: Navigator, key: String, title: String, icon: ImageVec
     }
 }
 
+// GlassPage (usage.md) already holds the large title as a shared part and fades everything else.
 @Composable
-fun ServiceScreen(title: String, onBack: () -> Unit) {
-    val backdrop = rememberGlassBackdrop()
-    val background = MaterialTheme.colorScheme.background
-    Box(Modifier.fillMaxSize()) {
-        // Everything the card does not have: zoomContent() fades it in, its backgrounds included.
-        LazyColumn(
-            Modifier.fillMaxSize().zoomContent().glassBackdrop(backdrop, background),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 120.dp, bottom = 40.dp)
-        ) { item { Text("Details") } }
-        // The shared parts sit outside the list, and outside any zoomContent().
-        Row(
-            Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", backdrop, Modifier.zoomContent(), onClick = onBack)
-            Text(
-                title, Modifier.padding(start = 16.dp).zoomShared("title"),
-                style = MaterialTheme.typography.titleLarge.copy(textMotion = TextMotion.Animated), maxLines = 1
-            )
-        }
-    }
-}
+fun ServiceScreen(title: String, onBack: () -> Unit) = GlassPage(title, onBack) { Text("Details") }
 ```
 
 | Part | How it moves |
@@ -219,7 +199,7 @@ fun ServiceScreen(title: String, onBack: () -> Unit) {
 | Window | the card's rect to the whole display, same squircle, corners 22 to 32 dp, square at rest |
 | Colour | the card's surface to the page background, over most of the way, never a switch |
 | Card's other words | the card's own picture, drawn still where the card is, only in the last fifth of the way home |
-| Title | a straight line and a straight change of size between header and card: it never passes its size or place and returns |
+| Title | a straight line and a straight change of size between the card and where the page has it, large under the back button or small in the bar: it never passes its size or place and returns |
 | Title at the card | turns into the card's own drawing of it between 45% and 85% of the way home |
 | Open | `spring(1f, 340f)`, stopping at 0.001: no overshoot, or the words arrive, pass their place and return |
 | Close | `spring(1f, 420f)`, stopping at 0.001: a finer stop crawls for pixels that show in small type |
@@ -228,8 +208,9 @@ fun ServiceScreen(title: String, onBack: () -> Unit) {
 Rules that keep it smooth:
 
 - A screen opened this way has **nothing opaque outside `zoomContent()`**, or it covers the card's surface on the way back.
+- A screen of your own keeps the shared parts outside its list and outside any `zoomContent()`. A layer that moves or resizes a shared part goes **before** `zoomShared` in the chain, or the part travels from the wrong place.
 - A shared text is one line, the same words on both sides. Size and colour may differ.
-- Each shared text has the **same weight** on the card and in the header, with `textMotion = TextMotion.Animated`. A weight that changes on the way lays the text out again mid-flight and it shivers.
+- Each shared text has the **same weight** on the card and on the page, with `textMotion = TextMotion.Animated`. A weight that changes on the way lays the text out again mid-flight and it shivers.
 - No separate curve, delay or spring for a shared part: it then moves on its own instead of with its card.
 - The card is a `SoftCard` in its default colour and 22 dp squircle; change those two values in `PushStack.kt` for another card.
 - A card scrolled out of the list by the time of closing has nowhere to return to: the screen shrinks to the middle and fades.
@@ -262,7 +243,7 @@ fun ServiceCardFull(navigator: Navigator, key: String, title: String, note: Stri
     }
 }
 
-/** The header row of the screen: back, then the same three parts, side by side. */
+/** A header row of your own instead of the large title: back, then the same three parts, side by side. */
 @Composable
 fun ServiceHeaderFull(title: String, note: String, icon: ImageVector, color: Color, backdrop: GlassBackdrop, onBack: () -> Unit) {
     Row(
