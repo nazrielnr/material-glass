@@ -224,16 +224,19 @@ internal fun GlassMorph(
     }
     val lens = rememberContentLens()
     // How much the motion is the folding-back one. It is all of it for a card that closes from fully
-    // open; a change of mind half way blends from one to the other instead of jumping. A bare word has
-    // no body to fold into, so it keeps the drop.
+    // open; a change of mind half way blends from one to the other instead of jumping.
     val closing = remember { Animatable(0f) }
     val folds = anchor != null && !anchor.bare
+    // Everything with a button goes all the way back into it, a bare word too: a drop that dies on the
+    // way leaves the word to reappear by itself, and the two read as unrelated.
+    val returns = anchor != null
     // A button that is not glass hands its paint to the morphing body itself: one body that starts as
     // the button, turns to the card's glass, and sets back into the button, fill and line included.
     val skin = if (folds && anchor?.glassy != true) anchor?.skin else null
-    SideEffect { anchor?.folding = skin != null }
-    LaunchedEffect(live, folds) {
-        val to = if (live || !folds) 0f else 1f
+    // Coming home the overlay alone draws a bare word, riding on the glass.
+    SideEffect { anchor?.folding = skin != null || (anchor?.bare == true && !live) }
+    LaunchedEffect(live, returns) {
+        val to = if (live || !returns) 0f else 1f
         if (shown.value > 0.9f) closing.snapTo(to) else closing.animateTo(to, tween(120))
     }
     fun Ends.pose(p: Float, corner: Float, push: Offset): RoundRect {
@@ -263,7 +266,8 @@ internal fun GlassMorph(
                         alpha = when {
                             anchor == null -> (p / 0.3f).coerceIn(0f, 1f)
                             // Around a bare word, a drop the size of the word would box it in.
-                            anchor.bare -> smooth((p - BareArrives) / BareSpan)
+                            // Going home it lasts until it is on the word, and lets go there.
+                            anchor.bare -> lerp(smooth((p - BareArrives) / BareSpan), smooth(p / 0.22f), closing.value)
                             // A button of glass is this very glass from the first moment.
                             anchor.glassy || skin != null -> if (p > Unmoved) 1f else 0f
                             // Takes over from the button, under the button's own drawing: not before

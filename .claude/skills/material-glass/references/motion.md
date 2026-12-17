@@ -73,7 +73,7 @@ Kit behaviour: medium 52%, large 92%; nearly solid at medium (surface at 0.98, o
 
 `GlassMorph` draws menus, anchored alerts and action sheets, and the toast. Shape, springs and hand-over are in "A menu out of its button" below. Also:
 
-- **A bare anchor** (a word or icon with no body): `MenuAnchor(bare = true)`. No glass below 0.22, or a capsule boxes the word in as it lands.
+- **A bare anchor** (a word or icon with no body): `MenuAnchor(bare = true)`. Opening, no glass below 0.22. Closing, the card folds all the way back into the word, as it does into a button: the glass lasts until it is on the word, the word rides on it and sharpens, and the glass lets go there. A drop that fades out on the way, with the word reappearing by itself, reads as two unrelated things.
 - **Spam safe.** The card records its picture and stays off screen until it is 0.85 open, so a tap on the button is never swallowed; a closing scrim takes no touches; for 400 ms after opening, a tap on the button's place closes again.
 - **Check every frame,** both ways, at `animator_duration_scale` 6, for each kind of anchor: round, wide, filled and bare. Look for a second outline inside the drop, a blank drop, stretched words and a leftover capsule.
 
