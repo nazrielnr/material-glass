@@ -12,9 +12,9 @@
 
 | Shapes that merge and split | Swipe and long press | Liquid voice panel |
 |:---:|:---:|:---:|
-| <img src="docs/media/morph.webp" width="260" alt="Glass buttons split into three and join again, and a menu folds into an icon capsule"> | <img src="docs/media/lists.webp" width="260" alt="A row is swiped away with an undo banner, and a long press opens a context menu"> | <img src="docs/media/voice.webp" width="260" alt="A voice panel pours down as liquid glass, gathers into a drop while thinking, then answers"> |
+| <img src="docs/media/morph.webp" width="260" alt="Glass buttons split into three and join again, and a menu folds into an icon capsule"> | <img src="docs/media/lists.webp" width="260" alt="A row is swiped to show its actions, and a long press opens a context menu"> | <img src="docs/media/voice.webp" width="260" alt="A voice panel pours down as liquid glass, gathers into a drop while thinking, then answers"> |
 
-<sub>Recorded from the showcase app on an Android emulator. The assistant's voice and answers are simulated.</sub>
+<sub>Recorded from the showcase app on an Android emulator. The status bar is drawn over the recording; the assistant's voice and answers are simulated.</sub>
 
 ## Install
 
