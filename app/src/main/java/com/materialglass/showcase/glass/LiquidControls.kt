@@ -385,6 +385,6 @@ fun LiquidMerge(backdrop: GlassBackdrop, icon: ImageVector, label: String, modif
                     }
                 },
             contentAlignment = Alignment.Center
-        ) { Icon(icon, "Geser", tint = MaterialTheme.colorScheme.onSurface) }
+        ) { Icon(icon, "Swipe", tint = MaterialTheme.colorScheme.onSurface) }
     }
 }

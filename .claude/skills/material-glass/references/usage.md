@@ -183,7 +183,7 @@ fun SelectionUsage() {
 | Writing and sending messages, in the kit's look | `SoftInputBar` |
 | The same, where Material 3's own `TextField` is wanted | `ExpressiveInputBar` |
 
-Both bars grow to four lines and show the send button only when there is text. Always pass `onAttach`, or the add button does nothing. Their own words are Indonesian (`Tulis pesan`, `Lampirkan`, `Kirim`): pass `placeholder` and change the two button descriptions in `ui/InputBar.kt` for another language. A page with any of these needs `imePadding()` on its scrolling content.
+Both bars grow to four lines and show the send button only when there is text. Always pass `onAttach`, or the add button does nothing. Their own words are English (`Message`, `Attach`, `Send`): pass `placeholder` and change the two button descriptions in `ui/InputBar.kt` for another language. A page with any of these needs `imePadding()` on its scrolling content.
 
 ```kotlin
 @Composable
@@ -446,7 +446,7 @@ fun ExtrasUsage(backdrop: GlassBackdrop, listening: Boolean) {
 
 ## Lists, states and small parts
 
-What each does is in [components.md](components.md). The kit's own few strings (screen reader names, the empty chart) are Indonesian: translate them for the app.
+What each does is in [components.md](components.md). The kit's own few strings (screen reader names, the empty chart) are English: translate them for an app in another language.
 
 ```kotlin
 @Composable

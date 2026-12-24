@@ -22,17 +22,17 @@ fun PageScreen(key: String, navigator: Navigator) {
         "content" -> ContentPage(back)
         "gallery" -> GalleryPage(navigator, back)
         "search" -> SearchPage(back)
-        "modal" -> GlassPage("Modal", back, modal = true, subtitle = "Langkah 2 dari 2") {
-            Demo("Presentasi modal", "Untuk tugas yang berdiri sendiri. Tutup dengan X atau gesture back.") {
-                Text("Halaman ini naik dari bawah.")
+        "modal" -> GlassPage("Modal", back, modal = true, subtitle = "Step 2 of 2") {
+            Demo("Modal presentation", "For a self-contained task. Close with X or the back gesture.") {
+                Text("This page rose from the bottom.")
             }
         }
         else -> if (key.startsWith("photo")) PhotoPage(key.removePrefix("photo").toInt(), back) else {
             val level = key.removePrefix("detail").toIntOrNull() ?: 1
             GlassPage("Level $level", back) {
                 repeat(8) {
-                    Demo("Baris ${it + 1}", "Gulir ke atas untuk melihat progressive blur di bawah judul.") {
-                        if (it == 0) SoftButton(onClick = { navigator.push(Route("detail${level + 1}")) }) { Text("Push lagi") }
+                    Demo("Row ${it + 1}", "Scroll up to see progressive blur under the title.") {
+                        if (it == 0) SoftButton(onClick = { navigator.push(Route("detail${level + 1}")) }) { Text("Push again") }
                     }
                 }
             }

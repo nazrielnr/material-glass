@@ -150,7 +150,7 @@ fun LiquidMinimizingTabBar(
                 .liquidTouch(RoundedCornerShape(height / 2))
                 .liquidGlass(backdrop, height / 2, glassTint(), GlassStyle.Bar)
                 .clip(RoundedCornerShape(height / 2))
-                .clickable(source, null, role = Role.Button, onClickLabel = "Buka navigasi", onClick = onExpand)
+                .clickable(source, null, role = Role.Button, onClickLabel = "Open navigation", onClick = onExpand)
         ) {
             val overflow = Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
             val words = (1f - f * 4f).coerceIn(0f, 1f)
@@ -266,7 +266,7 @@ fun LiquidSidebar(
     Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Centred over the collapsed rail, and in line with its icons when widened.
         GlassIconButton(
-            Icons.Rounded.Menu, if (expanded) "Ciutkan" else "Lebarkan", backdrop, Modifier.padding(start = 8.dp)
+            Icons.Rounded.Menu, if (expanded) "Collapse" else "Expand", backdrop, Modifier.padding(start = 8.dp)
         ) {
             onExpandedChange(!expanded)
         }
@@ -417,7 +417,7 @@ fun LiquidSearchField(
     onQueryChange: (String) -> Unit,
     backdrop: GlassBackdrop,
     modifier: Modifier = Modifier,
-    placeholder: String = "Cari"
+    placeholder: String = "Search"
 ) {
     val scheme = MaterialTheme.colorScheme
     Row(
@@ -442,7 +442,7 @@ fun LiquidSearchField(
         )
         if (query.isNotEmpty()) {
             Icon(
-                Icons.Rounded.Cancel, "Hapus pencarian",
+                Icons.Rounded.Cancel, "Clear search",
                 Modifier.clip(CircleShape).clickable { onQueryChange("") },
                 tint = scheme.onSurfaceVariant
             )

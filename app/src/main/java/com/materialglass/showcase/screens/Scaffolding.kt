@@ -138,7 +138,7 @@ fun GlassPage(
         ) {
             if (!inPane) GlassIconButton(
                 if (modal) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
-                if (modal) "Tutup" else "Kembali",
+                if (modal) "Close" else "Back",
                 backdrop,
                 Modifier.zoomContent(),
                 onClick = onBack

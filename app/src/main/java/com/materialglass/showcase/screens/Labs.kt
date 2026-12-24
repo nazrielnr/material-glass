@@ -109,7 +109,7 @@ fun GlassLab() {
             .widthIn(max = PageMax),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Demo("Lens: seret kacanya", "AGSL: SDF rounded box, refraksi di bevel, dispersi RGB, zoom.") {
+        Demo("Lens: drag the glass", "AGSL: SDF rounded box, bevel refraction, RGB dispersion, zoom.") {
             Stage(280) { backdrop ->
                 Box(
                     Modifier
@@ -122,33 +122,33 @@ fun GlassLab() {
                             light = false
                         ),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Rounded.OpenWith, "Seret", tint = Color.White) }
+                ) { Icon(Icons.Rounded.OpenWith, "Drag", tint = Color.White) }
             }
             Knob("Blur ${blur.roundToInt()} dp", blur, 0f..24f) { blur = it }
             Knob("Refraction ${"%.1f".format(refraction)}", refraction, 0f..3f) { refraction = it }
             Knob("Dispersion ${"%.2f".format(dispersion)}", dispersion, 0f..0.3f) { dispersion = it }
             Knob("Zoom ${"%.2f".format(zoom)}", zoom, 1f..1.6f) { zoom = it }
         }
-        Demo("Liquid merge", "Smooth union: tarik bulatan mendekati kapsul, keduanya menyatu.") {
+        Demo("Liquid merge", "Smooth union: pull the circle to the capsule and they merge.") {
             Stage(180) { backdrop ->
-                LiquidMerge(backdrop, Icons.Rounded.Star, "Kapsul kaca", Modifier.align(Alignment.Center))
+                LiquidMerge(backdrop, Icons.Rounded.Star, "Glass capsule", Modifier.align(Alignment.Center))
             }
         }
-        Demo("Glass button", "Tekan dan tahan: cahaya di bawah jari, rubber band. Hanya satu yang berwarna.") {
+        Demo("Glass button", "Press and hold: light under your finger, rubber band. Only one is coloured.") {
             Stage(160) { backdrop ->
                 Column(Modifier.align(Alignment.Center), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
                     GlassButton(
                         backdrop, {},
                         tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
                         contentColor = MaterialTheme.colorScheme.onPrimary
-                    ) { Text("Aksi utama") }
-                    GlassButton(backdrop, {}) { Text("Sekunder") }
+                    ) { Text("Primary") }
+                    GlassButton(backdrop, {}) { Text("Secondary") }
                 }
             }
         }
-        Demo("Liquid segmented", "Tap untuk pindah; tahan lalu geser untuk mengangkat lensa.") {
+        Demo("Liquid segmented", "Tap to switch; hold and drag to lift the lens.") {
             Stage(140) { backdrop ->
-                val names = listOf("Hari", "Minggu", "Bulan")
+                val names = listOf("Day", "Week", "Month")
                 LiquidSwitcher(
                     3, choice, { choice = it }, backdrop,
                     Modifier.align(Alignment.Center).padding(horizontal = 20.dp), 52.dp
@@ -162,7 +162,7 @@ fun GlassLab() {
                 }
             }
         }
-        Demo("Progressive blur", "Terlihat di tepi atas dan bawah setiap halaman: gulir halaman ini.") {}
+        Demo("Progressive blur", "Seen at the top and bottom of every page: scroll this one.") {}
     }
 }
 
@@ -188,16 +188,16 @@ fun MotionLab(navigator: Navigator) {
             .widthIn(max = PageMax),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Demo("iOS push (kanan ke kiri)", "Layar lama bergeser 30% dan meredup. Coba gesture back pelan-pelan: predictive back.") {
-            SoftButton(onClick = { navigator.push(Route("detail1")) }) { Text("Push layar") }
+        Demo("iOS push (right to left)", "The old screen shifts 30% and dims. Try the back gesture slowly: predictive back.") {
+            SoftButton(onClick = { navigator.push(Route("detail1")) }) { Text("Push screen") }
         }
-        Demo("Modal dari bawah", "Route modal: naik dari bawah, layar di belakang mengecil.") {
-            SoftButton(onClick = { navigator.push(Route("modal", modal = true)) }) { Text("Buka modal") }
+        Demo("Modal from the bottom", "A modal route rises from the bottom; the screen behind shrinks.") {
+            SoftButton(onClick = { navigator.push(Route("modal", modal = true)) }) { Text("Open modal") }
         }
-        Demo("Sheet dengan detent", "Medium (kaca) dan large (solid). Ada di halaman Containment.") {
-            SoftButton(onClick = { navigator.push(Route("containment")) }, style = SoftButtonStyle.Tonal) { Text("Ke Containment") }
+        Demo("Sheet with detents", "Medium (glass) and large (solid). On the Containment page.") {
+            SoftButton(onClick = { navigator.push(Route("containment")) }, style = SoftButtonStyle.Tonal) { Text("Go to Containment") }
         }
-        Demo("Spring Apple", "Smooth tanpa pantulan, snappy sedikit, bouncy jelas.") {
+        Demo("Spring Apple", "Smooth has no bounce, snappy a little, bouncy plenty.") {
             val springs = listOf(
                 Triple("Smooth", 1f, MaterialTheme.colorScheme.primary),
                 Triple("Snappy", 0.82f, MaterialTheme.colorScheme.secondary),
@@ -207,7 +207,7 @@ fun MotionLab(navigator: Navigator) {
                 val x by animateDpAsState(if (moved) 220.dp else 0.dp, spring(damping, 320f), label = name)
                 Dot(name, x, color)
             }
-            SoftButton(onClick = { moved = !moved }, style = SoftButtonStyle.Tonal) { Text("Jalankan") }
+            SoftButton(onClick = { moved = !moved }, style = SoftButtonStyle.Tonal) { Text("Run") }
         }
     }
 }

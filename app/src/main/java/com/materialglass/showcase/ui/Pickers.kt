@@ -154,20 +154,20 @@ fun GlassRangeCalendar(
 private fun MonthGrid(selected: LocalDate, end: LocalDate?, onSelect: (LocalDate) -> Unit, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     var month by remember { mutableStateOf(YearMonth.from(selected)) }
-    val locale = Locale.forLanguageTag("id-ID")
+    val locale = Locale.forLanguageTag("en-US")
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "${month.month.getDisplayName(TextStyle.FULL, locale)} ${month.year}",
                 Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.titleMedium
             )
-            SoftIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Bulan sebelumnya") { month = month.minusMonths(1) }
-            SoftIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Bulan berikutnya", Modifier.padding(start = 8.dp)) {
+            SoftIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "Previous month") { month = month.minusMonths(1) }
+            SoftIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowRight, "Next month", Modifier.padding(start = 8.dp)) {
                 month = month.plusMonths(1)
             }
         }
         Row {
-            listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min").forEach {
+            listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach {
                 Text(
                     it, Modifier.weight(1f), textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant
@@ -260,13 +260,13 @@ fun FormField(
             if (secure) {
                 Icon(
                     if (reveal) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                    if (reveal) "Sembunyikan" else "Tampilkan",
+                    if (reveal) "Hide" else "Show",
                     Modifier.clip(CircleShape).clickable { reveal = !reveal },
                     tint = scheme.onSurfaceVariant
                 )
             } else if (value.isNotEmpty()) {
                 Icon(
-                    Icons.Rounded.Cancel, "Hapus isi",
+                    Icons.Rounded.Cancel, "Clear",
                     Modifier.clip(CircleShape).clickable { onValueChange("") },
                     tint = scheme.onSurfaceVariant
                 )

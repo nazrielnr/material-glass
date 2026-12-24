@@ -208,9 +208,9 @@ fun EnergyPromptBar(modifier: Modifier = Modifier) {
                 if (text.isEmpty()) {
                     EnergyRollText(
                         when (ask) {
-                            Ask.Idle -> "Tanya apa saja"
-                            Ask.Thinking -> "Menyusun jawaban…"
-                            Ask.Answered -> "Selesai: “${if (question.length > 12) question.take(11) + "…" else question}”"
+                            Ask.Idle -> "Ask anything"
+                            Ask.Thinking -> "Writing an answer…"
+                            Ask.Answered -> "Done: “${if (question.length > 12) question.take(11) + "…" else question}”"
                         },
                         MaterialTheme.typography.bodyLarge,
                         scheme.onSurfaceVariant
@@ -231,7 +231,7 @@ fun EnergyPromptBar(modifier: Modifier = Modifier) {
                     .clip(CircleShape)
                     .clickable(enabled = text.isNotBlank(), role = Role.Button) { send() },
                 contentAlignment = Alignment.Center
-            ) { Icon(Icons.Rounded.ArrowUpward, "Kirim", Modifier.size(20.dp), tint = Color.White) }
+            ) { Icon(Icons.Rounded.ArrowUpward, "Send", Modifier.size(20.dp), tint = Color.White) }
         }
     }
 }
@@ -326,7 +326,7 @@ fun EnergyGenerateDemo(modifier: Modifier = Modifier) {
         }
     }
     EnergyButton({ busy = !busy }, modifier, busy) {
-        EnergyRollText(if (busy) "Membuat" else "Buat", MaterialTheme.typography.titleMedium, MaterialTheme.colorScheme.onSurface)
+        EnergyRollText(if (busy) "Creating" else "Create", MaterialTheme.typography.titleMedium, MaterialTheme.colorScheme.onSurface)
         // A shape that keeps turning into the next one while the work goes on.
         AnimatedVisibility(
             busy,

@@ -452,9 +452,9 @@ fun Stepper(value: Int, onValueChange: (Int) -> Unit, modifier: Modifier = Modif
         modifier.background(scheme.surfaceContainerHigh, CircleShape).border(softBorder(), CircleShape),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StepKey(Icons.Rounded.Remove, "Kurangi", value > range.first) { onValueChange(value - 1) }
+        StepKey(Icons.Rounded.Remove, "Decrease", value > range.first) { onValueChange(value - 1) }
         Box(Modifier.size(1.dp, 20.dp).background(scheme.outlineVariant))
-        StepKey(Icons.Rounded.Add, "Tambah", value < range.last) { onValueChange(value + 1) }
+        StepKey(Icons.Rounded.Add, "Add", value < range.last) { onValueChange(value + 1) }
     }
 }
 
@@ -475,7 +475,7 @@ private fun StepKey(icon: ImageVector, label: String, enabled: Boolean, onClick:
 fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Row(
-        modifier.semantics { contentDescription = "Halaman ${current + 1} dari $count" },
+        modifier.semantics { contentDescription = "Page ${current + 1} of $count" },
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         repeat(count) { i ->
@@ -508,7 +508,7 @@ fun GlassRangeSlider(
     fun share(v: Float) = ((v - range.start) / span).coerceIn(0f, 1f)
     BoxWithConstraints(
         modifier.fillMaxWidth().height(44.dp).semantics {
-            contentDescription = "$label, ${value.start.roundToInt()} sampai ${value.endInclusive.roundToInt()}"
+            contentDescription = "$label, ${value.start.roundToInt()} to ${value.endInclusive.roundToInt()}"
         }
     ) {
         val thumbWidth = 38.dp

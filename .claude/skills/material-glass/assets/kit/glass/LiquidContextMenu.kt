@@ -96,7 +96,7 @@ fun LiquidContextMenu(
                 if (!lifted) drawLayer(picture)
             }
             .combinedClickable(
-                source, indication = null, onLongClickLabel = "Buka menu",
+                source, indication = null, onLongClickLabel = "Open menu",
                 onLongClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     open = true

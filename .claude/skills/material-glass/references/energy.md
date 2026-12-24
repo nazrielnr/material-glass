@@ -78,14 +78,14 @@ Greeting, hearing (word by word), reviewing, searching, answer. Each new scene f
 
 ## These are demos until you wire them
 
-The motion is finished; the behaviour is simulated, and the strings are Indonesian and hard-coded. Before shipping, say so and replace:
+The motion is finished; the behaviour is simulated, and the strings are hard-coded English. Before shipping, say so and replace:
 
 - `EnergyPromptBar` "answers" after a fixed delay and takes no callback.
 - `EnergyVoicePopup` and `EnergyVoicePanel` use no microphone and save nothing; questions, statuses, answers and sources are fixed in `EnergyVoice.kt` and `EnergyVoicePanel.kt`.
 - `EnergyVoiceBar` draws `fakeVoice`; feed it real amplitude.
 - `EnergyVisualSearch` draws its own picture and result.
 - `EnergyAnswerCard` labels the source "Gmail".
-- The buttons carry Indonesian labels.
+- The buttons carry fixed English labels.
 
 ## Motion rules
 

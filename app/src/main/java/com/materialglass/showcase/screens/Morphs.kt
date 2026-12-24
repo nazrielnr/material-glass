@@ -82,39 +82,39 @@ internal fun SectionBar() {
     var section by remember { mutableIntStateOf(0) }
     val sections = listOf(
         listOf(
-            MorphBody(0.dp, 48.dp) { Key(Icons.Rounded.Person, "Profil") },
-            MorphBody(232.dp, 48.dp) { Key(Icons.Rounded.Lightbulb, "Ide") }
+            MorphBody(0.dp, 48.dp) { Key(Icons.Rounded.Person, "Profile") },
+            MorphBody(232.dp, 48.dp) { Key(Icons.Rounded.Lightbulb, "Ideas") }
         ),
         listOf(
-            MorphBody(0.dp, 48.dp) { Key(Icons.AutoMirrored.Rounded.List, "Daftar") },
+            MorphBody(0.dp, 48.dp) { Key(Icons.AutoMirrored.Rounded.List, "List") },
             MorphBody(128.dp, 152.dp) {
                 Row {
-                    Key(Icons.Rounded.FavoriteBorder, "Suka")
-                    Key(Icons.Rounded.IosShare, "Bagikan")
-                    Key(Icons.Rounded.Add, "Tambah")
+                    Key(Icons.Rounded.FavoriteBorder, "Like")
+                    Key(Icons.Rounded.IosShare, "Share")
+                    Key(Icons.Rounded.Add, "Add")
                 }
             }
         ),
         listOf(
-            MorphBody(0.dp, 48.dp) { Key(Icons.Rounded.Search, "Cari") },
-            MorphBody(232.dp, 48.dp) { Key(Icons.Rounded.Add, "Tambah") }
+            MorphBody(0.dp, 48.dp) { Key(Icons.Rounded.Search, "Search") },
+            MorphBody(232.dp, 48.dp) { Key(Icons.Rounded.Add, "Add") }
         ),
         listOf(
-            MorphBody(0.dp, 48.dp) { Key(Icons.Rounded.Search, "Cari") },
+            MorphBody(0.dp, 48.dp) { Key(Icons.Rounded.Search, "Search") },
             MorphBody(128.dp, 96.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("1", Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.onSurface)
-                    Key(Icons.Rounded.Add, "Tambah")
+                    Key(Icons.Rounded.Add, "Add")
                 }
             },
-            MorphBody(232.dp, 48.dp) { Key(Icons.Rounded.ShoppingBag, "Keranjang") }
+            MorphBody(232.dp, 48.dp) { Key(Icons.Rounded.ShoppingBag, "Cart") }
         )
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Stage(110) { backdrop ->
             LiquidMorph(sections, section, backdrop, Modifier.align(Alignment.Center).size(280.dp, 48.dp))
         }
-        SoftButton(onClick = { section = (section + 1) % sections.size }, style = SoftButtonStyle.Tonal) { Text("Lanjut") }
+        SoftButton(onClick = { section = (section + 1) % sections.size }, style = SoftButtonStyle.Tonal) { Text("Next") }
     }
 }
 
@@ -125,8 +125,8 @@ internal fun SelectSplit() {
     val states = listOf(
         listOf(MorphBody(90.dp, 110.dp) { Word("Select") { chosen = 1 } }),
         listOf(
-            MorphBody(30.dp, 48.dp) { Key(Icons.Rounded.RadioButtonUnchecked, "Lingkaran") },
-            MorphBody(90.dp, 48.dp) { Key(Icons.Rounded.ChangeHistory, "Segitiga") },
+            MorphBody(30.dp, 48.dp) { Key(Icons.Rounded.RadioButtonUnchecked, "Circle") },
+            MorphBody(90.dp, 48.dp) { Key(Icons.Rounded.ChangeHistory, "Triangle") },
             MorphBody(150.dp, 100.dp) { Word("Done") { chosen = 0 } }
         )
     )
@@ -164,9 +164,9 @@ internal fun CardToCapsule() {
         listOf(
             MorphBody(114.dp, 52.dp, 0.dp, 160.dp) {
                 Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Key(Icons.Rounded.RadioButtonUnchecked, "Lingkaran")
-                    Key(Icons.Rounded.CropSquare, "Kotak")
-                    Key(Icons.Rounded.Add, "Buka menu") { narrow = 0 }
+                    Key(Icons.Rounded.RadioButtonUnchecked, "Circle")
+                    Key(Icons.Rounded.CropSquare, "Square")
+                    Key(Icons.Rounded.Add, "Open menu") { narrow = 0 }
                 }
             }
         )

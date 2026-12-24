@@ -20,5 +20,5 @@ Then ask, for example: "Use material-glass to build the home screen." Other agen
 ## Good to know
 
 - Glass effects are AGSL and need Android 13+.
-- The Energy components are demos: behaviour is simulated and their strings are Indonesian.
+- The Energy components are demos: behaviour is simulated and their strings are hard-coded English.
 - See [CREDITS.md](CREDITS.md).

@@ -52,14 +52,14 @@ fun EnergyVisualSearch(modifier: Modifier = Modifier) {
     var run by remember { mutableIntStateOf(0) }
     val circle = remember { Animatable(0f) }
     val frame = remember { Animatable(0f) }
-    var status by remember { mutableStateOf("Ketuk untuk melingkari") }
+    var status by remember { mutableStateOf("Tap to circle") }
     LaunchedEffect(run) {
         if (run == 0) return@LaunchedEffect
         circle.snapTo(0f)
         frame.snapTo(0f)
-        status = "Melingkari…"
+        status = "Circling…"
         circle.animateTo(1f, tween(1000, easing = FastOutSlowInEasing))
-        status = "Mencari…"
+        status = "Searching…"
         frame.animateTo(1f, spring(0.7f, 180f))
         kotlinx.coroutines.delay(1200)
         status = "Aurora borealis"
@@ -68,7 +68,7 @@ fun EnergyVisualSearch(modifier: Modifier = Modifier) {
     val lensStyle = GlassStyle.Droplet
     Box(
         modifier.fillMaxWidth().height(280.dp).clip(RoundedCornerShape(28.dp))
-            .clickable(role = Role.Button, onClickLabel = "Cari bagian gambar") { run++ },
+            .clickable(role = Role.Button, onClickLabel = "Search part of the picture") { run++ },
         contentAlignment = Alignment.BottomCenter
     ) {
         Canvas(Modifier.fillMaxSize().energyUnder(picture, Color(0xFF06181A))) {

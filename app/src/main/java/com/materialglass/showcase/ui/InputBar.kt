@@ -78,7 +78,7 @@ private fun Modifier.growing(): Modifier =
 fun SoftInputBar(
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Tulis pesan",
+    placeholder: String = "Message",
     onAttach: () -> Unit = {}
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -93,7 +93,7 @@ fun SoftInputBar(
         verticalAlignment = Alignment.Bottom
     ) {
         IconButton(onClick = onAttach, shapes = IconButtonDefaults.shapes(), modifier = Modifier.size(48.dp).liquidTouch()) {
-            Icon(Icons.Rounded.Add, "Lampirkan", tint = scheme.onSurfaceVariant)
+            Icon(Icons.Rounded.Add, "Attach", tint = scheme.onSurfaceVariant)
         }
         BasicTextField(
             text,
@@ -113,7 +113,7 @@ fun SoftInputBar(
             }
         )
         Arriving(text.isNotBlank()) {
-            SoftIconButton(Icons.Rounded.ArrowUpward, "Kirim", style = SoftButtonStyle.Primary) {
+            SoftIconButton(Icons.Rounded.ArrowUpward, "Send", style = SoftButtonStyle.Primary) {
                 if (text.isNotBlank()) {
                     onSend(text.trim())
                     text = ""
@@ -128,7 +128,7 @@ fun SoftInputBar(
 fun ExpressiveInputBar(
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Tulis pesan",
+    placeholder: String = "Message",
     onAttach: () -> Unit = {}
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -142,7 +142,7 @@ fun ExpressiveInputBar(
             placeholder = { Text(placeholder) },
             leadingIcon = {
                 IconButton(onClick = onAttach, shapes = IconButtonDefaults.shapes(), modifier = Modifier.liquidTouch()) {
-                    Icon(Icons.Rounded.Add, "Lampirkan")
+                    Icon(Icons.Rounded.Add, "Attach")
                 }
             },
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
@@ -165,7 +165,7 @@ fun ExpressiveInputBar(
                 },
                 shapes = IconButtonDefaults.shapes(),
                 modifier = Modifier.padding(start = 8.dp).liquidTug(maxX = 8.dp, maxY = 8.dp, grab = true).size(56.dp)
-            ) { Icon(Icons.Rounded.ArrowUpward, "Kirim") }
+            ) { Icon(Icons.Rounded.ArrowUpward, "Send") }
         }
     }
 }

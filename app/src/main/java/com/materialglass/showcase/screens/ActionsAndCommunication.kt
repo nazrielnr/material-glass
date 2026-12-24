@@ -81,42 +81,42 @@ import com.materialglass.showcase.ui.SoftIconButton
 
 @Composable
 fun ActionsPage(onBack: () -> Unit) = GlassPage("Actions", onBack) {
-    Demo("Button", "Tekan: pill berubah jadi kotak bersudut halus.") {
+    Demo("Button", "Press: the pill becomes a soft-cornered square.") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SoftButton(onClick = {}) { Text("Filled") }
             SoftButton(onClick = {}, style = SoftButtonStyle.Tonal) { Text("Tonal") }
-            SoftButton(onClick = {}, style = SoftButtonStyle.Neutral) { Text("Netral") }
+            SoftButton(onClick = {}, style = SoftButtonStyle.Neutral) { Text("Neutral") }
             SoftButton(onClick = {}, style = SoftButtonStyle.Outline) { Text("Outlined") }
-            SoftButton(onClick = {}, enabled = false) { Text("Nonaktif") }
+            SoftButton(onClick = {}, enabled = false) { Text("Disabled") }
         }
     }
     Demo("Icon button") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SoftIconButton(Icons.Rounded.Favorite, "Suka")
-            SoftIconButton(Icons.Rounded.Edit, "Ubah", style = SoftButtonStyle.Primary)
-            SoftIconButton(Icons.Rounded.Share, "Bagikan", style = SoftButtonStyle.Tonal)
-            SoftIconButton(Icons.Rounded.Add, "Tambah", style = SoftButtonStyle.Outline)
+            SoftIconButton(Icons.Rounded.Favorite, "Like")
+            SoftIconButton(Icons.Rounded.Edit, "Edit", style = SoftButtonStyle.Primary)
+            SoftIconButton(Icons.Rounded.Share, "Share", style = SoftButtonStyle.Tonal)
+            SoftIconButton(Icons.Rounded.Add, "Add", style = SoftButtonStyle.Outline)
         }
     }
-    Demo("Button di atas konten", "Tombol yang mengambang di atas gambar memakai kaca.") {
+    Demo("Buttons over content", "Buttons floating over an image use glass.") {
         Stage(150) { backdrop ->
             Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 GlassButton(
                     backdrop, {},
                     tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
                     contentColor = MaterialTheme.colorScheme.onPrimary
-                ) { Text("Putar") }
-                GlassButton(backdrop, {}) { Text("Simpan") }
+                ) { Text("Play") }
+                GlassButton(backdrop, {}) { Text("Save") }
             }
         }
     }
-    Demo("Segmented button", "Satu track, pill meluncur ke pilihan.") {
+    Demo("Segmented button", "One track, a pill slides to the choice.") {
         var pick by remember { mutableIntStateOf(0) }
-        GlassSegmented(listOf("Hari", "Minggu", "Bulan"), pick, { pick = it })
+        GlassSegmented(listOf("Day", "Week", "Month"), pick, { pick = it })
     }
-    Demo("Button group", "Yang ditekan melebar, tetangganya mengalah.") {
+    Demo("Button group", "The pressed one widens, its neighbours give way.") {
         ButtonGroup(overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) }) {
-            listOf("Satu", "Dua", "Tiga").forEach { label ->
+            listOf("One", "Two", "Three").forEach { label ->
                 customItem(
                     buttonGroupContent = {
                         val source = remember { MutableInteractionSource() }
@@ -132,117 +132,117 @@ fun ActionsPage(onBack: () -> Unit) = GlassPage("Actions", onBack) {
             }
         }
     }
-    Demo("Toggle button", "Bentuknya berbeda saat aktif, ditekan, dan mati.") {
+    Demo("Toggle button", "A different shape when on, pressed and off.") {
         var bold by remember { mutableStateOf(true) }
         var italic by remember { mutableStateOf(false) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ToggleButton(checked = bold, onCheckedChange = { bold = it }) { Icon(Icons.Rounded.FormatBold, "Tebal") }
-            ToggleButton(checked = italic, onCheckedChange = { italic = it }) { Icon(Icons.Rounded.FormatItalic, "Miring") }
+            ToggleButton(checked = bold, onCheckedChange = { bold = it }) { Icon(Icons.Rounded.FormatBold, "Bold") }
+            ToggleButton(checked = italic, onCheckedChange = { italic = it }) { Icon(Icons.Rounded.FormatItalic, "Italic") }
         }
     }
-    Demo("Split button", "Aksi utama dan menu di sebelahnya.") {
+    Demo("Split button", "A main action with a menu beside it.") {
         var open by remember { mutableStateOf(false) }
         val anchor = remember { MenuAnchor() }
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            SoftButton(onClick = {}) { Text("Simpan") }
-            SoftIconButton(Icons.Rounded.KeyboardArrowDown, "Opsi simpan", Modifier.menuAnchor(anchor), SoftButtonStyle.Primary) {
+            SoftButton(onClick = {}) { Text("Save") }
+            SoftIconButton(Icons.Rounded.KeyboardArrowDown, "Save options", Modifier.menuAnchor(anchor), SoftButtonStyle.Primary) {
                 open = true
             }
         }
         LiquidMenu(open, anchor, { open = false }) {
-            LiquidMenuItem("Simpan sebagai draf") { open = false }
-            LiquidMenuItem("Simpan salinan") { open = false }
+            LiquidMenuItem("Save as draft") { open = false }
+            LiquidMenuItem("Save a copy") { open = false }
         }
     }
-    Demo("Menu catatan", "Aksi cepat di atas, baris dengan keterangan dan panah, hapus terpisah.") {
+    Demo("Note menu", "Quick actions on top, rows with details and arrows, delete set apart.") {
         var open by remember { mutableStateOf(false) }
         val anchor = remember { MenuAnchor() }
-        SoftIconButton(Icons.Rounded.MoreHoriz, "Opsi catatan", Modifier.menuAnchor(anchor), SoftButtonStyle.Tonal) { open = true }
+        SoftIconButton(Icons.Rounded.MoreHoriz, "Note options", Modifier.menuAnchor(anchor), SoftButtonStyle.Tonal) { open = true }
         LiquidMenu(open, anchor, { open = false }) {
             val close = { open = false }
             LiquidMenuActions(
                 listOf(
-                    MenuAction("Pindai", Icons.Outlined.DocumentScanner, close),
-                    MenuAction("Lepas pin", Icons.Outlined.PushPin, close),
-                    MenuAction("Kunci", Icons.Outlined.Lock, close)
+                    MenuAction("Scan", Icons.Outlined.DocumentScanner, close),
+                    MenuAction("Unpin", Icons.Outlined.PushPin, close),
+                    MenuAction("Lock", Icons.Outlined.Lock, close)
                 )
             )
             LiquidMenuDivider()
-            LiquidMenuItem("Cari di catatan", Icons.Outlined.Search, onClick = close)
-            LiquidMenuItem("Pindahkan catatan", Icons.Outlined.Folder, onClick = close)
-            LiquidMenuItem("Ringkas", Icons.Outlined.Summarize, onClick = close)
-            LiquidMenuItem("Opsi catatan", Icons.Outlined.Tune, chevron = true, onClick = close)
-            LiquidMenuItem("Tampilan lampiran", Icons.Outlined.ViewAgenda, subtitle = "Besar", chevron = true, onClick = close)
-            LiquidMenuItem("Hasil hitungan", Icons.Outlined.Calculate, subtitle = "Sarankan hasil", chevron = true, onClick = close)
+            LiquidMenuItem("Find in note", Icons.Outlined.Search, onClick = close)
+            LiquidMenuItem("Move note", Icons.Outlined.Folder, onClick = close)
+            LiquidMenuItem("Summarise", Icons.Outlined.Summarize, onClick = close)
+            LiquidMenuItem("Note options", Icons.Outlined.Tune, chevron = true, onClick = close)
+            LiquidMenuItem("Attachment view", Icons.Outlined.ViewAgenda, subtitle = "Large", chevron = true, onClick = close)
+            LiquidMenuItem("Math results", Icons.Outlined.Calculate, subtitle = "Suggest results", chevron = true, onClick = close)
             LiquidMenuDivider()
-            LiquidMenuItem("Hapus", Icons.Outlined.Delete, destructive = true, onClick = close)
+            LiquidMenuItem("Delete", Icons.Outlined.Delete, destructive = true, onClick = close)
         }
     }
-    Demo("Floating toolbar", "Kapsul kaca; aksi yang aktif diberi lingkaran warna.") {
+    Demo("Floating toolbar", "A glass capsule; active actions get a coloured circle.") {
         var bold by remember { mutableStateOf(true) }
         var italic by remember { mutableStateOf(false) }
         var underline by remember { mutableStateOf(false) }
         Stage(130) { backdrop ->
             LiquidToolbar(
                 listOf(
-                    ToolbarAction(Icons.Rounded.FormatBold, "Tebal", bold) { bold = !bold },
-                    ToolbarAction(Icons.Rounded.FormatItalic, "Miring", italic) { italic = !italic },
-                    ToolbarAction(Icons.Rounded.FormatUnderlined, "Garis bawah", underline) { underline = !underline },
-                    ToolbarAction(Icons.Rounded.Link, "Tautan") {}
+                    ToolbarAction(Icons.Rounded.FormatBold, "Bold", bold) { bold = !bold },
+                    ToolbarAction(Icons.Rounded.FormatItalic, "Italic", italic) { italic = !italic },
+                    ToolbarAction(Icons.Rounded.FormatUnderlined, "Underline", underline) { underline = !underline },
+                    ToolbarAction(Icons.Rounded.Link, "Link") {}
                 ),
                 backdrop,
                 Modifier.align(Alignment.Center)
             )
         }
     }
-    Demo("Toolbar jadi menu", "Seluruh kapsul mengumpul jadi tetes, lalu mengembang jadi menu.") {
+    Demo("Toolbar into menu", "The capsule gathers into a drop, then opens into a menu.") {
         var open by remember { mutableStateOf(false) }
         val anchor = remember { MenuAnchor() }
         Stage(380) { backdrop ->
             LiquidToolbar(
                 listOf(
-                    ToolbarAction(Icons.Rounded.Edit, "Tulis") {},
-                    ToolbarAction(Icons.Rounded.Link, "Lampirkan") { open = true },
-                    ToolbarAction(Icons.Rounded.Share, "Bagikan") {}
+                    ToolbarAction(Icons.Rounded.Edit, "Write") {},
+                    ToolbarAction(Icons.Rounded.Link, "Attach") { open = true },
+                    ToolbarAction(Icons.Rounded.Share, "Share") {}
                 ),
                 backdrop,
                 Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp).menuAnchor(anchor)
             )
         }
         LiquidMenu(open, anchor, { open = false }) {
-            LiquidMenuItem("Pindai dokumen", Icons.Rounded.Edit) { open = false }
-            LiquidMenuItem("Ambil foto", Icons.Rounded.Favorite) { open = false }
-            LiquidMenuItem("Pilih foto", Icons.Rounded.Add) { open = false }
-            LiquidMenuItem("Rekam suara", Icons.Rounded.Mail) { open = false }
-            LiquidMenuItem("Lampirkan berkas", Icons.Rounded.Link) { open = false }
+            LiquidMenuItem("Scan document", Icons.Rounded.Edit) { open = false }
+            LiquidMenuItem("Take photo", Icons.Rounded.Favorite) { open = false }
+            LiquidMenuItem("Choose photo", Icons.Rounded.Add) { open = false }
+            LiquidMenuItem("Record audio", Icons.Rounded.Mail) { open = false }
+            LiquidMenuItem("Attach file", Icons.Rounded.Link) { open = false }
         }
     }
-    Demo("FAB & extended FAB", "Kaca berwarna primary.") {
+    Demo("FAB & extended FAB", "Glass tinted with primary.") {
         Stage(150) { backdrop ->
             Row(
                 Modifier.align(Alignment.Center),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LiquidFab(Icons.Rounded.Add, "Tambah", backdrop, size = 48.dp) {}
-                LiquidFab(Icons.Rounded.Add, "Tambah", backdrop) {}
-                LiquidFab(Icons.Rounded.Edit, "Tulis", backdrop, text = "Tulis") {}
+                LiquidFab(Icons.Rounded.Add, "Add", backdrop, size = 48.dp) {}
+                LiquidFab(Icons.Rounded.Add, "Add", backdrop) {}
+                LiquidFab(Icons.Rounded.Edit, "Write", backdrop, text = "Write") {}
             }
         }
     }
-    Demo("FAB menu", "Menu tumbuh dari tombolnya.") {
+    Demo("FAB menu", "The menu grows out of its button.") {
         var open by remember { mutableStateOf(false) }
         val anchor = remember { MenuAnchor() }
         Stage(120) { backdrop ->
             LiquidFab(
-                Icons.Rounded.Add, "Menu aksi", backdrop,
+                Icons.Rounded.Add, "Action menu", backdrop,
                 Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).menuAnchor(anchor)
             ) { open = true }
         }
         LiquidMenu(open, anchor, { open = false }) {
-            LiquidMenuItem("Pesan", Icons.Rounded.Mail) { open = false }
-            LiquidMenuItem("Catatan", Icons.Rounded.Edit) { open = false }
-            LiquidMenuItem("Bagikan", Icons.Rounded.Share) { open = false }
+            LiquidMenuItem("Message", Icons.Rounded.Mail) { open = false }
+            LiquidMenuItem("Note", Icons.Rounded.Edit) { open = false }
+            LiquidMenuItem("Share", Icons.Rounded.Share) { open = false }
         }
     }
 }
@@ -250,14 +250,14 @@ fun ActionsPage(onBack: () -> Unit) = GlassPage("Actions", onBack) {
 @Composable
 fun CommunicationPage(onBack: () -> Unit) = GlassPage("Communication", onBack) {
     var progress by remember { mutableFloatStateOf(0.6f) }
-    Demo("Loading indicator", "Spinner Material: bentuknya berubah-ubah.") {
+    Demo("Loading indicator", "Material's spinner, changing shape as it turns.") {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
             LoadingIndicator(Modifier.size(56.dp))
             ContainedLoadingIndicator(Modifier.size(56.dp))
             CircularWavyProgressIndicator(Modifier.size(48.dp))
         }
     }
-    Demo("Loading di atas konten", "Indikator Material di dalam kartu kaca, seperti HUD Apple.") {
+    Demo("Loading over content", "The Material indicator in a glass card, like Apple's HUD.") {
         Stage(220) { backdrop ->
             Column(
                 Modifier.align(Alignment.Center).size(140.dp)
@@ -266,17 +266,17 @@ fun CommunicationPage(onBack: () -> Unit) = GlassPage("Communication", onBack) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 LoadingIndicator(Modifier.size(64.dp))
-                Text("Memuat", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text("Loading", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
-    Demo("Wavy progress", "Linear dan circular, determinate dan tidak.") {
+    Demo("Wavy progress", "Linear and circular, determinate or not.") {
         LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
         LinearWavyProgressIndicator(Modifier.fillMaxWidth())
         CircularWavyProgressIndicator(progress = { progress }, modifier = Modifier.size(56.dp))
-        GlassSlider(progress, { progress = it }, "Ubah progress")
+        GlassSlider(progress, { progress = it }, "Change progress")
     }
-    Demo("Progress di kapsul kaca", "Status unduhan yang mengambang.") {
+    Demo("Progress in a glass capsule", "A floating download status.") {
         Stage(170) { backdrop ->
             Row(
                 Modifier.align(Alignment.Center).padding(horizontal = 16.dp).fillMaxWidth().height(72.dp)
@@ -288,7 +288,7 @@ fun CommunicationPage(onBack: () -> Unit) = GlassPage("Communication", onBack) {
                 CircularWavyProgressIndicator(progress = { progress }, modifier = Modifier.size(40.dp))
                 Column(Modifier.weight(1f), Arrangement.spacedBy(6.dp)) {
                     Text(
-                        "Mengunduh ${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleSmall,
+                        "Downloading ${(progress * 100).toInt()}%", style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
@@ -298,25 +298,25 @@ fun CommunicationPage(onBack: () -> Unit) = GlassPage("Communication", onBack) {
     }
     Demo("Badge") {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            BadgedBox(badge = { Badge() }) { Icon(Icons.Rounded.Mail, "Ada pesan baru") }
-            BadgedBox(badge = { Badge { Text("12") } }) { Icon(Icons.Rounded.Mail, "12 pesan baru") }
+            BadgedBox(badge = { Badge() }) { Icon(Icons.Rounded.Mail, "New message") }
+            BadgedBox(badge = { Badge { Text("12") } }) { Icon(Icons.Rounded.Mail, "12 new messages") }
         }
     }
-    Demo("Snackbar", "Jadi banner kaca yang turun dari atas.") {
+    Demo("Snackbar", "A glass banner that drops from the top.") {
         var shown by remember { mutableStateOf(false) }
-        SoftButton(onClick = { shown = true }) { Text("Tampilkan") }
-        LiquidToast(shown, "Item dihapus", { shown = false }, action = "Urungkan")
+        SoftButton(onClick = { shown = true }) { Text("Show") }
+        LiquidToast(shown, "Item deleted", { shown = false }, action = "Undo")
     }
-    Demo("Tooltip", "Jadi popover kaca di dekat tombolnya.") {
+    Demo("Tooltip", "A glass popover beside its button.") {
         var open by remember { mutableStateOf(false) }
         val anchor = remember { MenuAnchor() }
         Box {
-            SoftIconButton(Icons.Rounded.Favorite, "Info favorit", Modifier.menuAnchor(anchor)) { open = true }
+            SoftIconButton(Icons.Rounded.Favorite, "About favourites", Modifier.menuAnchor(anchor)) { open = true }
         }
         LiquidMenu(open, anchor, { open = false }) {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
-                Text("Favorit", style = MaterialTheme.typography.titleSmall)
-                Text("Simpan agar mudah ditemukan lagi.", style = MaterialTheme.typography.bodySmall)
+                Text("Favourites", style = MaterialTheme.typography.titleSmall)
+                Text("Save it to find it again easily.", style = MaterialTheme.typography.bodySmall)
             }
         }
     }

@@ -477,7 +477,7 @@ fun LiquidMenuItem(
     ) {
         Box(Modifier.size(22.dp)) {
             if (icon != null) Icon(icon, null, Modifier.size(22.dp), tint = ink)
-            else if (checked) Icon(Icons.Rounded.Check, "Terpilih", Modifier.size(22.dp), tint = ink)
+            else if (checked) Icon(Icons.Rounded.Check, "Selected", Modifier.size(22.dp), tint = ink)
         }
         Column(Modifier.weight(1f)) {
             Text(text, style = MaterialTheme.typography.bodyLarge, color = ink)
@@ -485,7 +485,7 @@ fun LiquidMenuItem(
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant.copy(alpha = 0.7f))
             }
         }
-        if (checked && icon != null) Icon(Icons.Rounded.Check, "Terpilih", Modifier.size(20.dp), tint = ink)
+        if (checked && icon != null) Icon(Icons.Rounded.Check, "Selected", Modifier.size(20.dp), tint = ink)
         if (chevron) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, Modifier.size(22.dp), tint = ink)
     }
 }
@@ -542,7 +542,7 @@ fun LiquidAlert(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     destructive: Boolean = false,
-    cancel: String = "Batal",
+    cancel: String = "Cancel",
     /** The button that asked. Given, the alert grows out of it instead of fading in. */
     anchor: MenuAnchor? = null
 ) {
@@ -684,7 +684,7 @@ fun LiquidActionSheet(
                     )
                     .clip(CircleShape).clickable(role = Role.Button) { dismiss() },
                 contentAlignment = Alignment.Center
-            ) { Text("Batal", style = MaterialTheme.typography.titleMedium, color = scheme.onSurface) }
+            ) { Text("Cancel", style = MaterialTheme.typography.titleMedium, color = scheme.onSurface) }
         }
     }
 }

@@ -191,7 +191,7 @@ fun LiquidSheet(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                GlassIconButton(Icons.Rounded.Close, "Tutup", surface, Modifier.align(Alignment.CenterEnd)) { onDismiss() }
+                GlassIconButton(Icons.Rounded.Close, "Close", surface, Modifier.align(Alignment.CenterEnd)) { onDismiss() }
             }
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp).navigationBarsPadding()) { content() }
             }

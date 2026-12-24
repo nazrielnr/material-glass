@@ -49,7 +49,7 @@ fun SeriesChart(
 ) {
     val scheme = MaterialTheme.colorScheme
     if (values.isEmpty()) {
-        Text("Belum ada data untuk ditampilkan.", modifier, color = scheme.onSurfaceVariant)
+        Text("No data to show yet.", modifier, color = scheme.onSurfaceVariant)
         return
     }
     var picked by remember(values.size) { mutableIntStateOf(values.lastIndex) }

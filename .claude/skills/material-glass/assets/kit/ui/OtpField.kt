@@ -62,7 +62,7 @@ fun OtpField(
             .graphicsLayer {
                 translationX = sin(shake.value * 6 * PI).toFloat() * 10.dp.toPx() * shake.value
             }
-            .semantics { contentDescription = "Kode $length angka" },
+            .semantics { contentDescription = "$length-digit code" },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         singleLine = true,
         decorationBox = {

@@ -63,16 +63,16 @@ fun <T : Any> ReorderList(
                 val lift by animateDpAsState(if (on) 10.dp else 0.dp, label = "lift")
                 val handle: @Composable () -> Unit = {
                     Icon(
-                        Icons.Rounded.DragHandle, "Ubah urutan",
+                        Icons.Rounded.DragHandle, "Reorder",
                         Modifier
                             .semantics {
                                 customActions = listOf(
-                                    CustomAccessibilityAction("Naikkan") {
+                                    CustomAccessibilityAction("Move up") {
                                         val i = order.indexOf(item)
                                         if (i > 0) move(i, i - 1)
                                         true
                                     },
-                                    CustomAccessibilityAction("Turunkan") {
+                                    CustomAccessibilityAction("Move down") {
                                         val i = order.indexOf(item)
                                         if (i < order.lastIndex) move(i, i + 1)
                                         true

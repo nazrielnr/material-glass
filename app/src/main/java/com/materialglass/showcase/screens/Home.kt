@@ -117,13 +117,13 @@ private val Featured = listOf(
 private val Categories = listOf(
     Entry("communication", "Communication", "Loading, progress, badge, banner", Icons.Rounded.Notifications, Color(0xFFF59E0B)),
     Entry("navigation", "Navigation", "Tab bar, rail, sidebar, search", Icons.Rounded.Explore, Color(0xFF8B5CF6)),
-    Entry("selection", "Selection", "Switch, slider, chip, menu, tanggal", Icons.Rounded.Checklist, Color(0xFFF43F5E)),
+    Entry("selection", "Selection", "Switch, slider, chip, menu, date", Icons.Rounded.Checklist, Color(0xFFF43F5E)),
     Entry("inputs", "Text inputs", "Text field, input bar, refresh", Icons.Rounded.Keyboard, Color(0xFF06B6D4)),
-    Entry("energy", "Energy", "Voice pop-up, prompt bar, tombol AI", Icons.Rounded.AutoAwesome, Color(0xFF3186FF)),
-    Entry("lists", "Daftar", "Geser, tekan tahan, urutkan", Icons.Rounded.SwipeLeft, Color(0xFF14B8A6)),
-    Entry("content", "Konten", "Kosong, skeleton, avatar, grafik", Icons.Rounded.BarChart, Color(0xFF84CC16)),
-    Entry("gallery", "Foto", "Grid dan penampil foto", Icons.Rounded.Photo, Color(0xFFEC4899)),
-    Entry("search", "Cari", "Halaman pencarian penuh", Icons.Rounded.Search, Color(0xFFF97316))
+    Entry("energy", "Energy", "Voice pop-up, prompt bar, AI buttons", Icons.Rounded.AutoAwesome, Color(0xFF3186FF)),
+    Entry("lists", "Lists", "Swipe, long press, reorder", Icons.Rounded.SwipeLeft, Color(0xFF14B8A6)),
+    Entry("content", "Content", "Empty, skeleton, avatar, chart", Icons.Rounded.BarChart, Color(0xFF84CC16)),
+    Entry("gallery", "Photos", "Photo grid and viewer", Icons.Rounded.Photo, Color(0xFFEC4899)),
+    Entry("search", "Search", "Full search page", Icons.Rounded.Search, Color(0xFFF97316))
 )
 
 /** The strip the rail floats in, and the width of the list beside an open page. */
@@ -150,7 +150,7 @@ fun HomeScreen(navigator: Navigator, appearance: Appearance) {
     val scheme = MaterialTheme.colorScheme
     val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val titles = listOf("Komponen", "Glass Lab", "Motion")
+    val titles = listOf("Components", "Glass Lab", "Motion")
     val overlays = remember { OverlayHost() }
     var menu by remember { mutableStateOf(false) }
     val anchor = remember { MenuAnchor() }
@@ -203,7 +203,7 @@ fun HomeScreen(navigator: Navigator, appearance: Appearance) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(titles[tab], Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
-            if (!wide) GlassIconButton(Icons.Outlined.Palette, "Tampilan", backdrop, Modifier.menuAnchor(anchor)) { menu = true }
+            if (!wide) GlassIconButton(Icons.Outlined.Palette, "Appearance", backdrop, Modifier.menuAnchor(anchor)) { menu = true }
         }
         // A wide window: the places in a rail at the side, the look above them and the one action below.
         if (wide) Column(
@@ -212,12 +212,12 @@ fun HomeScreen(navigator: Navigator, appearance: Appearance) {
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            GlassIconButton(Icons.Outlined.Palette, "Tampilan", backdrop, Modifier.menuAnchor(anchor)) { menu = true }
+            GlassIconButton(Icons.Outlined.Palette, "Appearance", backdrop, Modifier.menuAnchor(anchor)) { menu = true }
             LiquidRail(
                 places, pager.targetPage, { scope.launch { pager.animateScrollToPage(it) } },
                 backdrop, style = RailStyle.Labelled
             )
-            LiquidFab(Icons.Rounded.Add, "Buka modal", backdrop) { navigator.push(Route("modal", modal = true)) }
+            LiquidFab(Icons.Rounded.Add, "Open modal", backdrop) { navigator.push(Route("modal", modal = true)) }
         }
         // The capsule of places and, apart from it, the squircle of the one action.
         else Row(
@@ -243,17 +243,17 @@ fun HomeScreen(navigator: Navigator, appearance: Appearance) {
                     pager.scrollToPage(page, at - page)
                 }
             )
-            LiquidFab(Icons.Rounded.Add, "Buka modal", backdrop) { navigator.push(Route("modal", modal = true)) }
+            LiquidFab(Icons.Rounded.Add, "Open modal", backdrop) { navigator.push(Route("modal", modal = true)) }
         }
         // Emitted beside the recorded content, so the menu can sample all of it.
         CompositionLocalProvider(LocalOverlayHost provides overlays) {
             LiquidMenu(menu, anchor, { menu = false }) {
-                LiquidMenuItem("Terang", Icons.Outlined.LightMode, checked = !appearance.dark) { appearance.setDark(false) }
-                LiquidMenuItem("Gelap", Icons.Outlined.DarkMode, checked = appearance.dark) { appearance.setDark(true) }
-                LiquidMenuItem("Warna Material You", checked = appearance.dynamic) { appearance.setDynamic(!appearance.dynamic) }
+                LiquidMenuItem("Light", Icons.Outlined.LightMode, checked = !appearance.dark) { appearance.setDark(false) }
+                LiquidMenuItem("Dark", Icons.Outlined.DarkMode, checked = appearance.dark) { appearance.setDark(true) }
+                LiquidMenuItem("Material You colours", checked = appearance.dynamic) { appearance.setDynamic(!appearance.dynamic) }
                 Column(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
-                    Text("Kaca: bening ke pekat", style = MaterialTheme.typography.labelMedium)
-                    GlassSlider(appearance.glass, appearance.setGlass, "Kepekatan kaca")
+                    Text("Glass: clear to tinted", style = MaterialTheme.typography.labelMedium)
+                    GlassSlider(appearance.glass, appearance.setGlass, "Glass tint")
                 }
             }
         }
@@ -292,7 +292,7 @@ private fun ComponentList(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 84.dp, bottom = 144.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { SectionHeader("Sering dipakai") }
+        item { SectionHeader("Most used") }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Featured.forEach { entry ->
@@ -329,9 +329,9 @@ private fun ComponentList(
             }
         }
         item {
-            SectionHeader("Semua kategori", Modifier.padding(top = 12.dp)) {
+            SectionHeader("All categories", Modifier.padding(top = 12.dp)) {
                 Text(
-                    "${Categories.size} grup",
+                    "${Categories.size} groups",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

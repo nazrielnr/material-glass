@@ -124,10 +124,10 @@ fun ContainmentPage(onBack: () -> Unit) {
             ContainmentContent(onBack) { sheet = true }
         }
         LiquidSheet(sheet, { sheet = false }, page, "Bottom sheet", { sheetProgress = it }) {
-            Text("Seret atau tap grabber.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Drag or tap the grabber.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
             val actions = listOf(
-                "Bagikan" to Icons.Rounded.Share, "Duplikat" to Icons.Rounded.ContentCopy, "Pindahkan" to Icons.Rounded.Folder
+                "Share" to Icons.Rounded.Share, "Duplicate" to Icons.Rounded.ContentCopy, "Move" to Icons.Rounded.Folder
             )
             GroupedList {
                 actions.forEachIndexed { i, (label, icon) ->
@@ -143,48 +143,48 @@ fun ContainmentPage(onBack: () -> Unit) {
 
 @Composable
 private fun ContainmentContent(onBack: () -> Unit, openSheet: () -> Unit) = GlassPage("Containment", onBack) {
-    Demo("Bottom sheet", "Kaca di tinggi medium, solid di large, predictive back.") {
-        SoftButton(onClick = openSheet) { Text("Buka sheet") }
+    Demo("Bottom sheet", "Glass at medium height, solid at large, predictive back.") {
+        SoftButton(onClick = openSheet) { Text("Open sheet") }
     }
-    Demo("Alert dialog", "Kartu kaca di tengah dengan dua kapsul.") {
+    Demo("Alert dialog", "A centred glass card with two capsules.") {
         var open by remember { mutableStateOf(false) }
         val anchor = remember { MenuAnchor() }
-        SoftButton(onClick = { open = true }, Modifier.menuAnchor(anchor), SoftButtonStyle.Outline) { Text("Buka dialog") }
+        SoftButton(onClick = { open = true }, Modifier.menuAnchor(anchor), SoftButtonStyle.Outline) { Text("Open dialog") }
         LiquidAlert(
-            open, "Hapus catatan?", "Catatan ini tidak bisa dikembalikan.", "Hapus",
+            open, "Delete note?", "This note cannot be recovered.", "Delete",
             onConfirm = { open = false }, onDismiss = { open = false }, destructive = true, anchor = anchor
         )
     }
-    Demo("Action sheet", "Pilihan dari bawah, tombol Batal terpisah.") {
+    Demo("Action sheet", "Choices from the bottom, with Cancel set apart.") {
         var open by remember { mutableStateOf(false) }
         val anchor = remember { MenuAnchor() }
-        SoftButton(onClick = { open = true }, Modifier.menuAnchor(anchor), SoftButtonStyle.Tonal) { Text("Buka action sheet") }
+        SoftButton(onClick = { open = true }, Modifier.menuAnchor(anchor), SoftButtonStyle.Tonal) { Text("Open action sheet") }
         LiquidActionSheet(
-            open, "Foto ini",
-            listOf(SheetAction("Bagikan") {}, SheetAction("Duplikat") {}, SheetAction("Hapus", destructive = true) {}),
+            open, "This photo",
+            listOf(SheetAction("Share") {}, SheetAction("Duplicate") {}, SheetAction("Delete", destructive = true) {}),
             { open = false }, anchor
         )
     }
-    Demo("Card", "Squircle, border tipis, tanpa bayangan. Ada di content layer: solid.") {
+    Demo("Card", "Squircle, hairline border, no shadow. Solid, on the content layer.") {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            listOf("Masuk" to Icons.Rounded.Savings, "Keluar" to Icons.Rounded.Receipt).forEach { (name, icon) ->
+            listOf("Income" to Icons.Rounded.Savings, "Expenses" to Icons.Rounded.Receipt).forEach { (name, icon) ->
                 SoftCard(Modifier.weight(1f), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Column(Modifier.padding(16.dp)) {
                         IconTile(icon, MaterialTheme.colorScheme.primary, shape = CircleShape)
                         Spacer(Modifier.height(12.dp))
                         Text(name, style = MaterialTheme.typography.labelMedium)
-                        Text("Rp 120.000", style = MaterialTheme.typography.titleMedium)
+                        Text("$120.00", style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SectionHeader("List") { Text("- Rp 73.000", style = MaterialTheme.typography.labelLarge) }
+        SectionHeader("List") { Text("- $73.00", style = MaterialTheme.typography.labelLarge) }
         val rows = listOf(
-            Triple("Indomaret", "Belanja", Icons.Rounded.ShoppingBag),
-            Triple("Makan siang", "Makan & minum", Icons.Rounded.Restaurant),
-            Triple("Ojek", "Transportasi", Icons.Rounded.DirectionsBike)
+            Triple("Corner Market", "Groceries", Icons.Rounded.ShoppingBag),
+            Triple("Lunch", "Food & drink", Icons.Rounded.Restaurant),
+            Triple("Taxi ride", "Transport", Icons.Rounded.DirectionsBike)
         )
         GroupedList {
             rows.forEachIndexed { i, (title, note, icon) ->
@@ -193,7 +193,7 @@ private fun ContainmentContent(onBack: () -> Unit, openSheet: () -> Unit) = Glas
                     leading = { IconTile(icon, listOf(Color(0xFF3B82F6), Color(0xFFF59E0B), Color(0xFF10B981))[i]) },
                     trailing = {
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("- Rp ${listOf(23, 35, 15)[i]}.000", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
+                            Text("- \$${listOf(23, 35, 15)[i]}.00", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
                             Text("18:20", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -201,7 +201,7 @@ private fun ContainmentContent(onBack: () -> Unit, openSheet: () -> Unit) = Glas
             }
         }
     }
-    Demo("Carousel", "Dengan page control di bawahnya.") {
+    Demo("Carousel", "With a page control below.") {
         val colors = listOf(
             MaterialTheme.colorScheme.primaryContainer,
             MaterialTheme.colorScheme.secondaryContainer,
@@ -224,10 +224,10 @@ private fun ContainmentContent(onBack: () -> Unit, openSheet: () -> Unit) = Glas
 }
 
 private val Places = listOf(
-    LiquidItem("Beranda", Icons.Outlined.Home, Icons.Rounded.Home),
-    LiquidItem("Cari", Icons.Outlined.Search, Icons.Rounded.Search),
-    LiquidItem("Suka", Icons.Outlined.Favorite, Icons.Rounded.Favorite),
-    LiquidItem("Profil", Icons.Outlined.Person, Icons.Rounded.Person)
+    LiquidItem("Home", Icons.Outlined.Home, Icons.Rounded.Home),
+    LiquidItem("Search", Icons.Outlined.Search, Icons.Rounded.Search),
+    LiquidItem("Likes", Icons.Outlined.Favorite, Icons.Rounded.Favorite),
+    LiquidItem("Profile", Icons.Outlined.Person, Icons.Rounded.Person)
 )
 
 @Composable
@@ -235,12 +235,12 @@ fun NavigationPage(onBack: () -> Unit) = GlassPage("Navigation", onBack) {
     var tab by remember { mutableIntStateOf(0) }
     val select: (Int) -> Unit = { tab = it }
 
-    Demo("Navigation bar: dengan teks", "Mengambang; tahan lalu geser untuk mengangkat lensa.") {
+    Demo("Navigation bar: with labels", "Floating; hold and drag to lift the lens.") {
         Stage(150) { backdrop ->
             LiquidTabBar(Places, tab, select, backdrop, Modifier.align(Alignment.Center).padding(horizontal = 12.dp))
         }
     }
-    Demo("Navigation bar: ikon saja") {
+    Demo("Navigation bar: icons only") {
         Stage(130) { backdrop ->
             LiquidTabBar(
                 Places, tab, select, backdrop,
@@ -248,42 +248,42 @@ fun NavigationPage(onBack: () -> Unit) = GlassPage("Navigation", onBack) {
             )
         }
     }
-    Demo("Navigation bar + tombol terpisah", "Pencarian berdiri sendiri di samping kapsul.") {
+    Demo("Navigation bar + separate button", "Search stands on its own beside the capsule.") {
         Stage(150) { backdrop ->
             Row(
                 Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LiquidTabBar(Places.filter { it.label != "Cari" }, tab.coerceAtMost(2), select, backdrop, Modifier.weight(1f))
-                GlassIconButton(Icons.Rounded.Search, "Cari", backdrop, Modifier.size(58.dp)) {}
+                LiquidTabBar(Places.filter { it.label != "Search" }, tab.coerceAtMost(2), select, backdrop, Modifier.weight(1f))
+                GlassIconButton(Icons.Rounded.Search, "Search", backdrop, Modifier.size(58.dp)) {}
             }
         }
     }
-    Demo("Bar berubah antar bagian", "Tekan Lanjut: kaca melebar, pecah, dan menyatu; isinya kabur lalu fokus.") {
+    Demo("A bar that changes between sections", "Press Next: the glass widens, splits and merges; its content blurs, then focuses.") {
         SectionBar()
     }
-    Demo("Satu tombol jadi tiga", "Tekan Select, lalu Done.") {
+    Demo("One button into three", "Press Select, then Done.") {
         SelectSplit()
     }
-    Demo("Kartu jadi kapsul ikon", "Tekan kartunya, lalu tekan tanda tambah.") {
+    Demo("Card into an icon capsule", "Press the card, then press the plus.") {
         CardToCapsule()
     }
-    Demo("Navigation bar mengecil saat digulir", "Gulir daftar di dalam kotak ke atas, lalu ke bawah.") {
+    Demo("Navigation bar shrinks on scroll", "Scroll the list in the box up, then down.") {
         MinimizingBar(tab, select)
     }
-    Demo("Navigation bar + mini player", "Aksesori menempel di atas bar.") {
+    Demo("Navigation bar + mini player", "An accessory sits on top of the bar.") {
         Stage(210) { backdrop -> PlayerBar(backdrop, tab, select) }
     }
-    Demo("Tabs", "Tab teks jadi segmented control.") {
+    Demo("Tabs", "Text tabs as a segmented control.") {
         GlassSegmented(Places.map { it.label }, tab, select)
     }
-    Demo("Navigation rail: ikon saja", "Untuk layar lebar, mengambang di tepi.") {
+    Demo("Navigation rail: icons only", "For wide screens, floating at the edge.") {
         Stage(280) { backdrop ->
             LiquidRail(Places, tab, select, backdrop, Modifier.align(Alignment.CenterStart).padding(start = 12.dp))
         }
     }
-    Demo("Navigation rail: dengan teks") {
+    Demo("Navigation rail: with labels") {
         Stage(310) { backdrop ->
             LiquidRail(
                 Places, tab, select, backdrop,
@@ -291,7 +291,7 @@ fun NavigationPage(onBack: () -> Unit) = GlassPage("Navigation", onBack) {
             )
         }
     }
-    Demo("Navigation drawer: sidebar", "Rail yang melebar. Tekan tombol menu.") {
+    Demo("Navigation drawer: sidebar", "A rail that widens. Press the menu button.") {
         var expanded by remember { mutableStateOf(true) }
         Stage(310) { backdrop ->
             LiquidSidebar(
@@ -300,21 +300,21 @@ fun NavigationPage(onBack: () -> Unit) = GlassPage("Navigation", onBack) {
             )
         }
     }
-    Demo("Top app bar", "Judul besar, tombol kanan menyatu jadi pill terbelah, tanpa latar bar.") {
+    Demo("Top app bar", "Large title, right buttons joined in a split pill, no bar background.") {
         Stage(140) { backdrop ->
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Judul", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                Text("Title", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, color = Color.White)
                 GlassButtonGroup(
                     listOf(
-                        ToolbarAction(Icons.Rounded.Share, "Bagikan") {},
-                        ToolbarAction(Icons.Rounded.MoreHoriz, "Lainnya") {}
+                        ToolbarAction(Icons.Rounded.Share, "Share") {},
+                        ToolbarAction(Icons.Rounded.MoreHoriz, "More") {}
                     ),
                     backdrop
                 )
             }
         }
     }
-    Demo("Search bar", "Kapsul kaca.") {
+    Demo("Search bar", "A glass capsule.") {
         var query by remember { mutableStateOf("") }
         Stage(120) { backdrop ->
             LiquidSearchField(query, { query = it }, backdrop, Modifier.align(Alignment.Center).padding(horizontal = 16.dp))
@@ -352,11 +352,11 @@ private fun MinimizingBar(tab: Int, select: (Int) -> Unit) {
                 .width(maxWidth - 20.dp - 124.dp * down)
         )
         LiquidMinimizingTabBar(
-            Places.filter { it.label != "Cari" }, tab.coerceAtMost(2), select, backdrop, folded, { folded = false },
+            Places.filter { it.label != "Search" }, tab.coerceAtMost(2), select, backdrop, folded, { folded = false },
             Modifier.align(Alignment.BottomStart).padding(start = 10.dp, bottom = 10.dp).width(maxWidth - 86.dp)
         )
         GlassIconButton(
-            Icons.Rounded.Search, "Cari", backdrop,
+            Icons.Rounded.Search, "Search", backdrop,
             Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 14.dp).size(56.dp)
         ) {}
     }
@@ -373,10 +373,10 @@ private fun MiniPlayer(backdrop: GlassBackdrop, modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Rounded.MusicNote, null)
         Text(
-            "Diputar", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
+            "Playing", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
-        Icon(Icons.Rounded.PlayArrow, "Putar", tint = MaterialTheme.colorScheme.onSurface)
+        Icon(Icons.Rounded.PlayArrow, "Play", tint = MaterialTheme.colorScheme.onSurface)
     }
 }
 

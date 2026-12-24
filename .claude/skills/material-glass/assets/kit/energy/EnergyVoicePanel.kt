@@ -111,9 +111,9 @@ import kotlinx.coroutines.launch
 
 private enum class PanelPhase { Listening, Typing, Thinking, Answer, Confirm }
 
-private const val SPOKEN = "Pengeluaran minggu ini berapa?"
-private const val ANSWER = "Minggu ini Rp640.000. Paling besar untuk makan, naik sedikit dari minggu lalu."
-private const val SAVE = "Catat kopi 35 ribu"
+private const val SPOKEN = "How much did I spend this week?"
+private const val ANSWER = "$64 this week. Most of it went on food, slightly up from last week."
+private const val SAVE = "Log a $3.50 coffee"
 
 /** Needs an overlay host, as menus do. */
 @Composable
@@ -171,9 +171,9 @@ private fun PanelScene(open: Boolean, backdrop: GlassBackdrop, onDismiss: () -> 
         if (phase == PanelPhase.Thinking) {
             val saving = question == SAVE
             delay(900)
-            status = "Berpikir…"
+            status = "Thinking…"
             delay(1200)
-            status = if (saving) "Menyiapkan transaksi…" else "Menghitung angka…"
+            status = if (saving) "Preparing the entry…" else "Adding it up…"
             delay(1400)
             phase = if (saving) PanelPhase.Confirm else PanelPhase.Answer
         } else if (phase == PanelPhase.Answer) {
@@ -200,7 +200,7 @@ private fun PanelScene(open: Boolean, backdrop: GlassBackdrop, onDismiss: () -> 
             onListen = ::listen,
             onAsk = ::ask
         )
-        LiquidSheet(sheet && open, onDismiss, backdrop, "Simpan transaksi?") {
+        LiquidSheet(sheet && open, onDismiss, backdrop, "Save this expense?") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val scheme = MaterialTheme.colorScheme
                 Row(
@@ -209,14 +209,14 @@ private fun PanelScene(open: Boolean, backdrop: GlassBackdrop, onDismiss: () -> 
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Kopi", style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
-                        Text("Makan · Dompet utama · hari ini", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        Text("Coffee", style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
+                        Text("Food · Main wallet · today", style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                     }
-                    Text("−Rp35.000", style = MaterialTheme.typography.titleMedium, color = scheme.error)
+                    Text("−$3.50", style = MaterialTheme.typography.titleMedium, color = scheme.error)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PanelChip("Ulangi", Modifier.weight(1f)) { listen() }
-                    PanelChip("Simpan", Modifier.weight(1f), filled = true, onClick = onDismiss)
+                    PanelChip("Redo", Modifier.weight(1f)) { listen() }
+                    PanelChip("Save", Modifier.weight(1f), filled = true, onClick = onDismiss)
                 }
             }
         }
@@ -356,7 +356,7 @@ private fun Panel(
                 alpha = 1f - ((vanish.value - 0.2f) / 0.8f).coerceIn(0f, 1f)
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
-            .semantics { paneTitle = "Panel suara" }
+            .semantics { paneTitle = "Voice panel" }
             .pointerInput(Unit) { detectTapGestures { } }
     ) {
         if (lift.value < 1f) VoiceGlassWave(
@@ -482,7 +482,7 @@ private fun Panel(
                     when (scene) {
                         PanelPhase.Listening -> {
                             if (heard.isEmpty()) {
-                                Text("Mendengarkan…", style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant)
+                                Text("Listening…", style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant)
                             } else {
                                 EnergyRevealText(
                                     heard, MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
@@ -490,7 +490,7 @@ private fun Panel(
                                 )
                             }
                             Row(Modifier.padding(top = 32.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                PanelChip("Ketik", icon = Icons.Rounded.Keyboard, onClick = onType)
+                                PanelChip("Type", icon = Icons.Rounded.Keyboard, onClick = onType)
                                 PanelChip(SAVE) { onAsk(SAVE) }
                             }
                         }
@@ -526,13 +526,13 @@ private fun TypedWords(onAsk: (String) -> Unit, onMic: () -> Unit) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { send() }),
             decorationBox = { field ->
-                if (text.isEmpty()) Text("Tanya apa saja", style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+                if (text.isEmpty()) Text("Ask anything", style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
                 field()
             }
         )
-        PanelChip("Kirim", filled = true) { send() }
+        PanelChip("Send", filled = true) { send() }
     }
-    Row(Modifier.padding(top = 16.dp)) { PanelChip("Bicara", icon = Icons.Rounded.Mic, onClick = onMic) }
+    Row(Modifier.padding(top = 16.dp)) { PanelChip("Speak", icon = Icons.Rounded.Mic, onClick = onMic) }
 }
 
 /** The question in a bubble on the right, the answer on the left, what it found, and what next. */
@@ -557,13 +557,13 @@ private fun AnswerWords(question: String, answer: String, onAsk: (String) -> Uni
         Modifier.fillMaxWidth().padding(top = 14.dp).energyFilm(RoundedCornerShape(22.dp), alpha = 0.8f).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Spend("Makan", "Rp320.000", 1f, EnergyColor.Blue)
-        Spend("Transportasi", "Rp200.000", 0.62f, EnergyColor.Violet)
-        Spend("Lainnya", "Rp120.000", 0.37f, EnergyColor.Green)
+        Spend("Food", "$32", 1f, EnergyColor.Blue)
+        Spend("Transport", "$20", 0.62f, EnergyColor.Violet)
+        Spend("Other", "$12", 0.37f, EnergyColor.Green)
     }
     Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
-        PanelChip("Tanya lagi", icon = Icons.Rounded.Mic, onClick = onAgain)
-        PanelChip("Ketik", icon = Icons.Rounded.Keyboard, onClick = onType)
+        PanelChip("Ask again", icon = Icons.Rounded.Mic, onClick = onAgain)
+        PanelChip("Type", icon = Icons.Rounded.Keyboard, onClick = onType)
     }
     Row(Modifier.padding(top = 10.dp)) { PanelChip(SAVE) { onAsk(SAVE) } }
 }

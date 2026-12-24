@@ -100,28 +100,28 @@ import kotlinx.coroutines.launch
 private class Mail(val from: String, val line: String)
 
 private val Inbox = listOf(
-    Mail("Rani Puspita", "Cucian kiloan sudah bisa diambil sore ini."),
-    Mail("Bagas Wirawan", "Jadwal jemput besok jam 9, ya."),
-    Mail("Sinta Maharani", "Nota bulan lalu aku kirim ulang.")
+    Mail("Maya Collins", "Your laundry is ready for pickup this afternoon."),
+    Mail("Daniel Reyes", "Pickup is tomorrow at 9."),
+    Mail("Sofia Lindqvist", "I resent last month's receipt.")
 )
 
 @Composable
-fun ListsPage(onBack: () -> Unit) = GlassPage("Daftar", onBack) {
+fun ListsPage(onBack: () -> Unit) = GlassPage("Lists", onBack) {
     var mails by remember { mutableStateOf(Inbox) }
     var removed by remember { mutableStateOf<Pair<Int, Mail>?>(null) }
-    var order by remember { mutableStateOf(listOf("Cuci", "Keringkan", "Setrika", "Antar")) }
-    var last by remember { mutableStateOf("Tahan kartu di bawah ini.") }
+    var order by remember { mutableStateOf(listOf("Wash", "Dry", "Iron", "Deliver")) }
+    var last by remember { mutableStateOf("Hold the card below.") }
     fun take(mail: Mail) {
         removed = mails.indexOf(mail) to mail
         mails = mails - mail
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Geser baris ke kiri", style = MaterialTheme.typography.titleMedium)
+        Text("Swipe a row left", style = MaterialTheme.typography.titleMedium)
         if (mails.isEmpty()) {
             EmptyState(
-                Icons.Rounded.Inbox, "Kotak masuk kosong", "Pesan baru akan muncul di sini.",
-                action = "Isi lagi"
+                Icons.Rounded.Inbox, "Inbox is empty", "New messages show up here.",
+                action = "Refill"
             ) { mails = Inbox }
         }
         SwipeList(
@@ -129,8 +129,8 @@ fun ListsPage(onBack: () -> Unit) = GlassPage("Daftar", onBack) {
             key = { it.from },
             actions = { mail ->
                 listOf(
-                    RowAction("Arsipkan", Icons.Rounded.Archive, Color(0xFF3B82F6)) { take(mail) },
-                    RowAction("Hapus", Icons.Rounded.Delete, Color(0xFFEF4444)) { take(mail) }
+                    RowAction("Archive", Icons.Rounded.Archive, Color(0xFF3B82F6)) { take(mail) },
+                    RowAction("Delete", Icons.Rounded.Delete, Color(0xFFEF4444)) { take(mail) }
                 )
             }
         ) { mail ->
@@ -142,20 +142,20 @@ fun ListsPage(onBack: () -> Unit) = GlassPage("Daftar", onBack) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Tekan tahan", style = MaterialTheme.typography.titleMedium)
+        Text("Long press", style = MaterialTheme.typography.titleMedium)
         LiquidContextMenu(
             menu = { close ->
-                LiquidMenuItem("Sematkan", Icons.Rounded.PushPin) { last = "Disematkan."; close() }
-                LiquidMenuItem("Salin", Icons.Rounded.ContentCopy) { last = "Disalin."; close() }
-                LiquidMenuItem("Bagikan", Icons.Rounded.Share) { last = "Dibagikan."; close() }
+                LiquidMenuItem("Pin", Icons.Rounded.PushPin) { last = "Pinned."; close() }
+                LiquidMenuItem("Copy", Icons.Rounded.ContentCopy) { last = "Copied."; close() }
+                LiquidMenuItem("Share", Icons.Rounded.Share) { last = "Shared."; close() }
                 LiquidMenuDivider()
-                LiquidMenuItem("Hapus", Icons.Rounded.Delete, destructive = true) { last = "Dihapus."; close() }
+                LiquidMenuItem("Delete", Icons.Rounded.Delete, destructive = true) { last = "Deleted."; close() }
             }
         ) {
             SoftCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Scenery(2, Modifier.fillMaxWidth().aspectRatio(2.4f).clip(SmoothShape(16.dp)))
-                    Text("Pesanan #1042", style = MaterialTheme.typography.titleMedium)
+                    Text("Order #1042", style = MaterialTheme.typography.titleMedium)
                     Text(last, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -163,7 +163,7 @@ fun ListsPage(onBack: () -> Unit) = GlassPage("Daftar", onBack) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Susun ulang", style = MaterialTheme.typography.titleMedium)
+        Text("Reorder", style = MaterialTheme.typography.titleMedium)
         ReorderList(order, { from, to -> order = order.toMutableList().apply { add(to, removeAt(from)) } }) { step, handle ->
             SoftCard(shape = SmoothShape(22.dp)) {
                 Row(
@@ -178,7 +178,7 @@ fun ListsPage(onBack: () -> Unit) = GlassPage("Daftar", onBack) {
     }
 
     LiquidToast(
-        removed != null, "${removed?.second?.from ?: ""} dipindahkan", { removed = null }, "Urungkan"
+        removed != null, "${removed?.second?.from ?: ""} moved", { removed = null }, "Undo"
     ) {
         removed?.let { (at, mail) ->
             mails = mails.toMutableList().apply { add(at.coerceAtMost(size), mail) }
@@ -190,52 +190,52 @@ fun ListsPage(onBack: () -> Unit) = GlassPage("Daftar", onBack) {
 private enum class Feed { Loading, Empty, Error }
 
 @Composable
-fun ContentPage(onBack: () -> Unit) = GlassPage("Konten", onBack) {
+fun ContentPage(onBack: () -> Unit) = GlassPage("Content", onBack) {
     var feed by remember { mutableStateOf(Feed.Loading) }
 
-    Demo("Memuat, kosong, gagal", "Ketiganya menempati tempat daftar yang sama.") {
+    Demo("Loading, empty, failed", "All three take the same place as the list.") {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Feed.entries.forEach {
                 SoftButton(
                     onClick = { feed = it },
                     style = if (it == feed) SoftButtonStyle.Primary else SoftButtonStyle.Neutral
-                ) { Text(listOf("Memuat", "Kosong", "Gagal")[it.ordinal]) }
+                ) { Text(listOf("Loading", "Empty", "Failed")[it.ordinal]) }
             }
         }
         when (feed) {
             Feed.Loading -> GroupedList { repeat(3) { SkeletonRow(it == 0, it == 2) } }
             Feed.Empty -> EmptyState(
-                Icons.Rounded.Inbox, "Belum ada pesanan", "Pesanan yang kamu buat akan tampil di sini.",
-                action = "Buat pesanan"
+                Icons.Rounded.Inbox, "No orders yet", "Orders you create appear here.",
+                action = "Create order"
             ) { feed = Feed.Loading }
             Feed.Error -> EmptyState(
-                Icons.Rounded.CloudOff, "Gagal memuat pesanan", "Periksa sambungan internet, lalu coba lagi.",
-                action = "Coba lagi", error = true
+                Icons.Rounded.CloudOff, "Couldn't load orders", "Check your connection and try again.",
+                action = "Try again", error = true
             ) { feed = Feed.Loading }
         }
     }
-    Demo("Avatar", "Inisial di atas warna yang tetap milik orangnya.") {
+    Demo("Avatar", "Initials on a colour that stays with the person.") {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Avatar("Rani Puspita", online = true)
-            Avatar("Bagas Wirawan")
-            AvatarStack(listOf("Sinta Maharani", "Dimas Aji", "Lia Kusuma", "Yoga Pratama", "Nadia Sari", "Eko Susilo"))
+            Avatar("Maya Collins", online = true)
+            Avatar("Daniel Reyes")
+            AvatarStack(listOf("Sofia Lindqvist", "Kenji Mori", "Lena Fischer", "Omar Haddad", "Priya Nair", "Lucas Martin"))
         }
     }
-    Demo("Grafik batang", "Sentuh atau geser untuk membaca hari lain.") {
+    Demo("Bar chart", "Touch or drag to read another day.") {
         SeriesChart(
             listOf(18f, 24f, 15f, 31f, 27f, 42f, 36f),
-            listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"), "kg"
+            listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), "kg"
         )
     }
-    Demo("Grafik garis") {
+    Demo("Line chart") {
         SeriesChart(
             listOf(310f, 420f, 380f, 510f, 470f, 640f),
-            listOf("Jul", "Agu", "Sep", "Okt", "Nov", "Des"), "pesanan", line = true
+            listOf("Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), "orders", line = true
         )
     }
 }
 
-private val Sceneries = listOf("Bukit pagi", "Senja di laut", "Malam berbulan", "Padang hijau", "Fajar ungu", "Siang cerah")
+private val Sceneries = listOf("Morning hills", "Sea at dusk", "Moonlit night", "Green field", "Violet dawn", "Clear noon")
 
 /** A small landscape drawn in code, so the demo carries no picture files. */
 @Composable
@@ -272,7 +272,7 @@ fun Scenery(index: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun GalleryPage(navigator: Navigator, onBack: () -> Unit) = GlassPage("Foto", onBack) {
+fun GalleryPage(navigator: Navigator, onBack: () -> Unit) = GlassPage("Photos", onBack) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Sceneries.indices.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -367,7 +367,7 @@ fun PhotoPage(index: Int, onBack: () -> Unit) {
             )
         }
         GlassIconButton(
-            Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", backdrop,
+            Icons.AutoMirrored.Rounded.ArrowBack, "Back", backdrop,
             Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).zoomContent(),
             onClick = onBack
         )
@@ -375,15 +375,15 @@ fun PhotoPage(index: Int, onBack: () -> Unit) {
 }
 
 private val Catalog = listOf(
-    "Cuci kering lipat", "Cuci setrika", "Setrika saja", "Cuci sepatu", "Cuci tas", "Cuci bed cover",
-    "Cuci karpet", "Cuci boneka", "Dry clean jas", "Antar jemput", "Paket kilat 3 jam", "Paket bulanan"
+    "Wash and fold", "Wash and iron", "Iron only", "Shoe wash", "Bag wash", "Duvet wash",
+    "Carpet wash", "Plush toy wash", "Suit dry cleaning", "Pickup and delivery", "3-hour express", "Monthly plan"
 )
 
 /** Search as a place of its own: the field stays at the top, what it finds scrolls under it. */
 @Composable
 fun SearchPage(onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
-    var recent by remember { mutableStateOf(listOf("Cuci sepatu", "Bed cover")) }
+    var recent by remember { mutableStateOf(listOf("Shoe wash", "Duvet wash")) }
     val focus = remember { FocusRequester() }
     val backdrop = rememberGlassBackdrop()
     val background = MaterialTheme.colorScheme.background
@@ -411,8 +411,8 @@ fun SearchPage(onBack: () -> Unit) {
             }
             if (found.isEmpty()) item {
                 EmptyState(
-                    Icons.Rounded.SearchOff, "Tidak ada \"${query.trim()}\"",
-                    "Coba kata yang lebih pendek, misalnya cuci.", action = "Hapus pencarian"
+                    Icons.Rounded.SearchOff, "No results for \"${query.trim()}\"",
+                    "Try a shorter word, such as wash.", action = "Clear search"
                 ) { query = "" }
             }
             items(found.size) { i ->
@@ -420,7 +420,7 @@ fun SearchPage(onBack: () -> Unit) {
                     found[i], first = i == 0, last = i == found.lastIndex,
                     onClick = { recent = (listOf(found[i]) + recent).distinct() },
                     leading = if (found[i] in recent) {
-                        { androidx.compose.material3.Icon(Icons.Rounded.History, "Pernah dicari") }
+                        { androidx.compose.material3.Icon(Icons.Rounded.History, "Searched before") }
                     } else null
                 )
             }
@@ -432,7 +432,7 @@ fun SearchPage(onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (!inPane) GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", backdrop, onClick = onBack)
+            if (!inPane) GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", backdrop, onClick = onBack)
             LiquidSearchField(query, { query = it }, backdrop, Modifier.weight(1f).focusRequester(focus))
         }
     }

@@ -106,7 +106,7 @@ fun EnergyListeningGlow(state: VoiceState, modifier: Modifier = Modifier) {
     }
 }
 
-private const val QUESTION = "Kapan penerbanganku ke Fairbanks?"
+private const val QUESTION = "When is my flight to Fairbanks?"
 
 /**
  * The voice pop-up: a sheet that grows out of the button that opened it, hears a question, says what
@@ -182,7 +182,7 @@ private fun VoiceCard(onDismiss: () -> Unit, onState: (VoiceState) -> Unit) {
         else -> VoiceState.Thinking
     }
     SideEffect { onState(state) }
-    Box(Modifier.fillMaxWidth().semantics { paneTitle = "Asisten suara" }) {
+    Box(Modifier.fillMaxWidth().semantics { paneTitle = "Voice assistant" }) {
     Column(
             Modifier.fillMaxWidth().animateContentSize(EnergySpring.snappy()).padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -205,13 +205,13 @@ private fun VoiceCard(onDismiss: () -> Unit, onState: (VoiceState) -> Unit) {
                         when (at) {
                             0 -> {
                                 EnergyRevealText(
-                                    "Hai, ada yang bisa dibantu?",
+                                    "Hi, how can I help?",
                                     MaterialTheme.typography.headlineSmall,
                                     scheme.onSurface,
                                     textAlign = TextAlign.Center,
                                     perLetter = 22
                                 )
-                                Text("Mendengarkan", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                                Text("Listening", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                             }
                             // The bubble widens as the words come in.
                             1 -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
@@ -226,19 +226,19 @@ private fun VoiceCard(onDismiss: () -> Unit, onState: (VoiceState) -> Unit) {
                                     perLetter = 24
                                 )
                             }
-                            2 -> EnergyStatusPill(if (step >= 3) "Memindai kotak masuk…" else "Meninjau permintaan…")
+                            2 -> EnergyStatusPill(if (step >= 3) "Scanning your inbox…" else "Reviewing your request…")
                             else -> EnergyAnswerCard(
-                                "Penerbanganmu 15 sampai 22 Maret.",
-                                "Konfirmasi pemesanan",
-                                "Dari maskapai"
+                                "Your flights are March 15 to 22.",
+                                "Booking confirmation",
+                                "From the airline"
                             )
                         }
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                RoundButton(Icons.Rounded.Mic, "Tanya lagi") { round++ }
-                RoundButton(Icons.Rounded.Close, "Tutup", onDismiss)
+                RoundButton(Icons.Rounded.Mic, "Ask again") { round++ }
+                RoundButton(Icons.Rounded.Close, "Close", onDismiss)
             }
         }
         EnergyListeningGlow(state, Modifier.matchParentSize())
@@ -350,12 +350,12 @@ fun EnergyVoiceBar(recording: Boolean, onToggle: () -> Unit, modifier: Modifier 
         ) {
             Box(
                 Modifier.size(40.dp).liquidTouch().energyFilm(CircleShape, alpha = 0.8f).clip(CircleShape)
-                    .clickable(role = Role.Button, onClickLabel = if (recording) "Berhenti" else "Mulai", onClick = onToggle),
+                    .clickable(role = Role.Button, onClickLabel = if (recording) "Stop" else "Start", onClick = onToggle),
                 contentAlignment = Alignment.Center
             ) {
                 EnergySymbol(
                     if (recording) Icons.Rounded.Stop else Icons.Rounded.Mic,
-                    if (recording) "Berhenti merekam" else "Mulai merekam",
+                    if (recording) "Stop recording" else "Start recording",
                     Modifier.size(20.dp), tint = scheme.onSurface
                 )
             }
@@ -364,7 +364,7 @@ fun EnergyVoiceBar(recording: Boolean, onToggle: () -> Unit, modifier: Modifier 
                     .liquidTouch().energyFilm(CircleShape, colour = EnergyColor.Blue).clip(CircleShape)
                     .clickable(enabled = recording, role = Role.Button, onClick = onToggle),
                 contentAlignment = Alignment.Center
-            ) { Icon(SendIcon, "Kirim", Modifier.size(20.dp), tint = Color.White) }
+            ) { Icon(SendIcon, "Send", Modifier.size(20.dp), tint = Color.White) }
         }
     }
 }

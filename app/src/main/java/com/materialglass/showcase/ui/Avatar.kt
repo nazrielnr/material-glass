@@ -34,7 +34,7 @@ fun Avatar(name: String, modifier: Modifier = Modifier, size: Dp = 44.dp, online
     val hue = Hues[name.hashCode().mod(Hues.size)]
     val surface = MaterialTheme.colorScheme.surfaceContainer
     Box(
-        modifier.size(size).clearAndSetSemantics { contentDescription = if (online) "$name, aktif" else name }
+        modifier.size(size).clearAndSetSemantics { contentDescription = if (online) "$name, active" else name }
     ) {
         Box(
             Modifier.size(size).background(lerp(surface, hue, 0.28f), CircleShape),

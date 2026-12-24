@@ -35,7 +35,7 @@ import com.materialglass.showcase.energy.EnergyVoicePanel
 import com.materialglass.showcase.energy.EnergyVoicePopup
 import kotlinx.coroutines.delay
 
-private val Statuses = listOf("Meninjau permintaan…", "Memindai kotak masuk…", "Menyusun jawaban…")
+private val Statuses = listOf("Reviewing your request…", "Scanning your inbox…", "Writing an answer…")
 
 @Composable
 fun EnergyPage(onBack: () -> Unit) = EnergyContent(onBack)
@@ -58,33 +58,33 @@ private fun EnergyContent(onBack: () -> Unit) = GlassPage("Energy", onBack) {
             status = (status + 1) % Statuses.size
         }
     }
-    Demo("Voice pop-up", "Tumbuh dari tombol yang diketuk, mendengar, memberi tahu yang sedang dikerjakan, lalu menjawab. Suaranya simulasi.") {
+    Demo("Voice pop-up", "Grows from the button you tap, listens, says what it is doing, then answers. The voice is simulated.") {
         EnergyStage(130) {
             EnergyButton(
                 { opener = fromButton; voice = true },
                 Modifier.menuAnchor(fromButton)
             ) {
-                Text("Buka asisten suara", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text("Open voice assistant", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
-    Demo("Panel suara", "Turun dari atas sebagai kaca cair bergelombang, mengumpul jadi tetesan saat berpikir, lalu terbuka lagi dengan jawabannya.") {
+    Demo("Voice panel", "Pours from the top as rippling liquid glass, gathers into a droplet while thinking, then opens with the answer.") {
         EnergyStage(130) {
             EnergyButton({ panel = true }) {
-                Text("Buka panel suara", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text("Open voice panel", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
-    Demo("Prompt bar", "Cahaya hanya hadir saat mendengar atau berpikir. Ketuk, ketik, lalu kirim.") {
+    Demo("Prompt bar", "Light appears only while listening or thinking. Tap, type and send.") {
         EnergyStage(130) { EnergyPromptBar() }
     }
-    Demo("Voice bar", "Kapsul dikte: halo dan gelombang mengikuti suara. Ketuk mikrofon.") {
+    Demo("Voice bar", "Dictation capsule: halo and wave follow your voice. Tap the mic.") {
         EnergyStage(130) { EnergyVoiceBar(recording, { recording = !recording }) }
     }
-    Demo("Pencarian visual", "Lingkari yang ingin dicari. Ketuk gambarnya.") {
+    Demo("Visual search", "Circle what you want to find. Tap the picture.") {
         EnergyVisualSearch()
     }
-    Demo("Tombol", "Cahaya di tepi tombol berarti aksi ini dikerjakan AI.") {
+    Demo("Buttons", "A glowing edge means AI does this action.") {
         // One above the other, so the button can grow without pushing its neighbour.
         EnergyStage(180) {
             Column(
@@ -93,11 +93,11 @@ private fun EnergyContent(onBack: () -> Unit) = GlassPage("Energy", onBack) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 EnergyGenerateDemo()
-                EnergyAiChip("Mode AI", { opener = fromChip; voice = true }, Modifier.menuAnchor(fromChip))
+                EnergyAiChip("AI mode", { opener = fromChip; voice = true }, Modifier.menuAnchor(fromChip))
             }
         }
     }
-    Demo("Status dan loader", "Selalu katakan apa yang sedang terjadi.") {
+    Demo("Status and loaders", "Always say what is happening.") {
         EnergyStage(250) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 EnergyStatusPill(Statuses[status])
@@ -105,10 +105,10 @@ private fun EnergyContent(onBack: () -> Unit) = GlassPage("Energy", onBack) {
             }
         }
     }
-    Demo("Glow card", "Menandai isi yang baru saja dibuat untukmu.") {
+    Demo("Glow card", "Marks content just made for you.") {
         EnergyStage(230) { EnergyGlowCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Text("Daftar bawaan", style = MaterialTheme.typography.titleMedium)
-            listOf("Jaket tebal", "Sarung tangan", "Kamera", "Botol minum").forEach {
+            Text("Packing list", style = MaterialTheme.typography.titleMedium)
+            listOf("Warm jacket", "Gloves", "Camera", "Water bottle").forEach {
                 Text("•  $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } }

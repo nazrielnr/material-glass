@@ -5,9 +5,13 @@
 [![skills.sh](https://skills.sh/b/nazrielnr/material-glass)](https://skills.sh/nazrielnr/material-glass)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-| Glass that bends what is under it | Motion that keeps its place | Liquid voice panel |
+| Glass tab bar and lens | Screen transitions | Sheets and dialogs |
 |:---:|:---:|:---:|
-| <img src="docs/media/glass.webp" width="260" alt="A glass lens lifts off the tab bar and is dragged between tabs, then a lens refracts a striped picture"> | <img src="docs/media/move.webp" width="260" alt="A card grows into a page, a row is swiped to its actions, and a long press opens a context menu"> | <img src="docs/media/voice.webp" width="260" alt="A voice panel pours down as liquid glass, gathers into a drop while thinking, then answers"> |
+| <img src="docs/media/glass.webp" width="260" alt="A glass lens lifts off the tab bar and is dragged between tabs, then a lens refracts a striped picture"> | <img src="docs/media/transitions.webp" width="260" alt="The app opens, a card grows into a page, screens push and pop, and a modal rises from the bottom"> | <img src="docs/media/sheets.webp" width="260" alt="A glass bottom sheet is dragged to full height and back, followed by an alert dialog and an action sheet"> |
+
+| Shapes that merge and split | Swipe and long press | Liquid voice panel |
+|:---:|:---:|:---:|
+| <img src="docs/media/morph.webp" width="260" alt="Glass buttons split into three and join again, and a menu folds into an icon capsule"> | <img src="docs/media/lists.webp" width="260" alt="A row is swiped away with an undo banner, and a long press opens a context menu"> | <img src="docs/media/voice.webp" width="260" alt="A voice panel pours down as liquid glass, gathers into a drop while thinking, then answers"> |
 
 <sub>Recorded from the showcase app on an Android emulator. The assistant's voice and answers are simulated.</sub>
 
@@ -54,8 +58,6 @@ cd material-glass
 ```
 
 Judge motion on the release build; Compose debug builds stutter. The release build is signed with the debug key, so use your own key before shipping it anywhere.
-
-The app's interface is in Indonesian.
 
 ## Layout
 
