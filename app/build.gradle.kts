@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// A release signs with your own key when KEYSTORE_FILE is set (the release workflow sets it),
+// and with the debug key otherwise, so that a fresh clone still builds and installs.
+val keystoreFile: String? = System.getenv("KEYSTORE_FILE")
+
 android {
     namespace = "com.materialglass.showcase"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -11,16 +15,23 @@ android {
         applicationId = "com.materialglass.showcase"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = System.getenv("VERSION_CODE")?.toInt() ?: 1
+        versionName = System.getenv("VERSION_NAME") ?: "1.0"
+    }
+    signingConfigs {
+        if (keystoreFile != null) create("release") {
+            storeFile = file(keystoreFile)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
+        }
     }
     buildTypes {
-        // Debug builds of Compose stutter; judge motion on this one. Signed with the debug key so it
-        // installs over a debug build. Use your own key before publishing.
+        // Debug builds of Compose stutter; judge motion on this one.
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (keystoreFile != null) "release" else "debug")
         }
     }
     compileOptions {

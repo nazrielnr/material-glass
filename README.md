@@ -3,6 +3,7 @@
 **Material 3 components in Apple-style Liquid Glass, for Jetpack Compose.** An [Agent Skill](https://agentskills.io/specification) that teaches your coding agent to build them, plus the app that shows every one.
 
 [![skills.sh](https://skills.sh/b/nazrielnr/material-glass)](https://skills.sh/nazrielnr/material-glass)
+[![CI](https://github.com/nazrielnr/material-glass/actions/workflows/ci.yml/badge.svg)](https://github.com/nazrielnr/material-glass/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 | Glass tab bar and lens | Screen transitions | Sheets and dialogs |
@@ -51,13 +52,15 @@ Colours and type always come from `MaterialTheme`, so Material You works.
 
 ## Run the showcase app
 
+Download the APK from the [latest release](https://github.com/nazrielnr/material-glass/releases/latest), or build it yourself:
+
 ```bash
 git clone https://github.com/nazrielnr/material-glass.git
 cd material-glass
 ./gradlew installRelease
 ```
 
-Judge motion on the release build; Compose debug builds stutter. The release build is signed with the debug key, so use your own key before shipping it anywhere.
+Judge motion on the release build; Compose debug builds stutter. A local release build is signed with the debug key; the published APKs are signed with the project's own key. Remove a self-built copy before installing a published one.
 
 ## Layout
 
