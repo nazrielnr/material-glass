@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -120,6 +121,8 @@ fun LiquidSheet(
             Modifier
                 .align(Alignment.BottomCenter)
                 .offset { IntOffset(0, ((Large - shown.value) * screen).roundToInt()) }
+                // A tablet gets a sheet in the middle, not one stretched from edge to edge.
+                .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .height(screenHeight * Large)
                 .draggable(

@@ -1,16 +1,77 @@
 # Material Glass
 
-Tema dan komponen dasar dari Material 3, bentuk dan geraknya memakai Liquid Glass ala Apple.
+**Material 3 components in Apple-style Liquid Glass, for Jetpack Compose.** An [Agent Skill](https://agentskills.io/specification) that teaches your coding agent to build them, plus the app that shows every one.
 
-- **Skill:** `.claude/skills/material-glass/` (mulai dari `SKILL.md`). Mengikuti format [Agent Skills](https://agentskills.io/specification).
-- **App showcase:** `app/`. Tiga tab: Komponen, Glass Lab, Motion.
+[![skills.sh](https://skills.sh/b/nazrielnr/material-glass)](https://skills.sh/nazrielnr/material-glass)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-```powershell
-.\gradlew.bat installDebug
+| Glass that bends what is under it | Motion that keeps its place | Liquid voice panel |
+|:---:|:---:|:---:|
+| <img src="docs/media/glass.webp" width="260" alt="A glass lens lifts off the tab bar and is dragged between tabs, then a lens refracts a striped picture"> | <img src="docs/media/move.webp" width="260" alt="A card grows into a page, a row is swiped to its actions, and a long press opens a context menu"> | <img src="docs/media/voice.webp" width="260" alt="A voice panel pours down as liquid glass, gathers into a drop while thinking, then answers"> |
+
+<sub>Recorded from the showcase app on an Android emulator. The assistant's voice and answers are simulated.</sub>
+
+## Install
+
+```bash
+npx skills add nazrielnr/material-glass
 ```
 
-Skill otomatis terbaca Claude Code di folder ini. Untuk dipakai di project lain, salin folder `material-glass` ke `.claude/skills/` project tersebut, atau ke `~/.claude/skills/`.
+Then ask your agent, for example:
 
-Kit di `assets/kit/` adalah salinan dari `glass/`, `motion/`, `theme/`, `ui/`, `energy/`, dan `res/font/` milik app. Kalau kode di app diubah, salin ulang ke sana.
+> Use material-glass to build the home screen.
 
-Untuk menilai kelancaran animasi, pakai build release: `.\gradlew.bat installRelease`.
+To install by hand, copy `.claude/skills/material-glass/` to `~/.claude/skills/` (all projects) or `<project>/.claude/skills/` (one project).
+
+## What is in it
+
+The theme, component set and touch feedback come from Material 3. Surface material, layout and screen transitions come from Apple.
+
+- **Glass surfaces:** tab bar, rail, sidebar, toolbar, FAB, sheets, alerts, menus, context menus, toasts, search field.
+- **Glass that moves:** a press lens on switches, sliders and tabs, shapes that merge and split, progressive blur.
+- **Everyday components:** cards, grouped lists, swipe actions, reorderable lists, pickers, calendars, OTP field, charts, empty states, skeletons.
+- **Motion:** iOS-style push with predictive back, modal stack, card-to-page zoom, spring presets.
+- **AI interface pieces:** prompt bar, voice pop-up, liquid voice panel, screen-edge glow.
+- **Writing and UI standard:** rules that keep screens and copy from looking generated.
+
+Colours and type always come from `MaterialTheme`, so Material You works.
+
+## Requirements
+
+| | |
+|---|---|
+| UI toolkit | Jetpack Compose, `material3` 1.5.0 |
+| Build | compileSdk 37.2, AGP 9.5, Gradle 9.9 |
+| Glass and progressive blur | Android 13 (API 33) or newer. Older versions get translucent fills. |
+| Showcase app `minSdk` | 26 |
+
+## Run the showcase app
+
+```bash
+git clone https://github.com/nazrielnr/material-glass.git
+cd material-glass
+./gradlew installRelease
+```
+
+Judge motion on the release build; Compose debug builds stutter. The release build is signed with the debug key, so use your own key before shipping it anywhere.
+
+The app's interface is in Indonesian.
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| [`.claude/skills/material-glass/`](.claude/skills/material-glass) | The skill. Start at `SKILL.md`. |
+| `.claude/skills/material-glass/assets/kit/` | Kotlin kit the skill copies into your project |
+| `.claude/skills/material-glass/references/` | Guides for components, motion, glass, tablets and writing |
+| `app/` | Showcase app |
+
+The kit is a copy of the app's `glass/`, `motion/`, `theme/`, `ui/`, `energy/` and `res/font/`. When you change the app, copy the change into the kit.
+
+## License
+
+Code is under the [Apache License 2.0](LICENSE).
+
+The bundled Plus Jakarta Sans font is under the [SIL Open Font License 1.1](licenses/PlusJakartaSans-OFL.txt). Sources for the writing and UI rules are listed in [CREDITS.md](.claude/skills/material-glass/CREDITS.md).
+
+This is an independent project, not affiliated with Google or Apple.

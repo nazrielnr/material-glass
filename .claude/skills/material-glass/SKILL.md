@@ -1,9 +1,10 @@
 ---
 name: material-glass
-description: Design and build Android UI in Jetpack Compose with Material 3 components in Apple-style Liquid Glass forms, with screens and words that do not look generated. Use when creating, restyling or reviewing Compose screens, cards, lists, buttons, text fields, chat input bars, navigation bars, sheets or transitions, when writing app copy or removing AI slop from it, or when the request mentions liquid glass, lens or refraction, AGSL shaders, progressive blur, Material You, iOS-like motion, predictive back, or AI and assistant UI (glowing prompt bar, voice pop-up, liquid voice panel, screen-edge glow).
+description: Design and build Android UI in Jetpack Compose with Material 3 components in Apple-style Liquid Glass forms, with screens and words that do not look generated. Use when creating, restyling or reviewing Compose screens, cards, lists, buttons, text fields, chat input bars, navigation bars, sheets or transitions, swipe actions, context menus, pickers, charts, photo viewers, search or tablet layouts, when writing app copy or removing AI slop from it, or when the request mentions liquid glass, lens or refraction, AGSL shaders, progressive blur, Material You, iOS-like motion, predictive back, or AI and assistant UI (glowing prompt bar, voice pop-up, liquid voice panel, screen-edge glow).
+license: Apache-2.0
 compatibility: Jetpack Compose with material3 1.5.0 (compileSdk 37.2, AGP 9.5, Gradle 9.9). Liquid glass and progressive blur shaders need Android 13 (API 33); older versions get translucent fills.
 metadata:
-  version: "2.5"
+  version: "2.6"
 ---
 
 # Material Glass
@@ -80,8 +81,9 @@ Box(Modifier.fillMaxSize()) {
 - Blur under bars: [references/progressive-blur.md](references/progressive-blur.md)
 - Springs, push, modal, sheet, predictive back, touch response: [references/motion.md](references/motion.md)
 - Each Material component and its Apple form: [references/components.md](references/components.md)
+- Tablets, split screen, rail and two panes: [references/tablet.md](references/tablet.md)
 - One call of every component, the page scaffolds and the appearance setup: [references/usage.md](references/usage.md)
-- Ready code for compositions (bar with mini player or action, folding bar, morphing controls, floating status): [references/recipes.md](references/recipes.md)
+- Ready code for compositions (bar with mini player or action, folding bar, morphing controls, floating status, photo viewer, search screen): [references/recipes.md](references/recipes.md)
 - AI and assistant screens (prompt bar, voice, glow, rolling text): [references/energy.md](references/energy.md)
 - Versions and build setup: [references/setup.md](references/setup.md)
 
@@ -95,6 +97,7 @@ Box(Modifier.fillMaxSize()) {
 - Places of a bottom bar are a `HorizontalPager`: swipe the screen, then hold the bar and drag; the screen follows both ([architecture.md](references/architecture.md), "Places").
 - A card that opens a screen grows into it (`ZoomSource`), and back closes it into the card; check the title mid-way and at the landing.
 - A pushed or modal page has its title large under the back button, going up into the bar on scroll (`GlassPage`, [usage.md](references/usage.md)): scroll slowly, the title never touches the button and never rests half way.
+- On a window 600 dp or wider: the bar is a rail, pages are not stretched, and from 840 dp a list and its page stand side by side ([tablet.md](references/tablet.md)).
 - A drag or hold gesture has a plain tap or accessibility-action equivalent.
 - Back (button and gesture) reverses exactly the transition that opened the screen. Open a page from a place that is not the first and press back: the page closes, the place stays. A `BackHandler` under a pushed page is `enabled = isTop && ...`.
 - A screen with a text field was tried with the keyboard up.
@@ -110,4 +113,4 @@ Box(Modifier.fillMaxSize()) {
 
 ## Not covered by the kit
 
-Say so when it matters instead of implying it works: no reduce-motion or reduce-transparency switch, no nested scrolling inside `LiquidSheet`, no full tablet layouts, frame timing measured only on one emulator. The layout of `LiquidSheet` assumes short content.
+Say so when it matters instead of implying it works: no reduce-motion or reduce-transparency switch, no nested scrolling inside `LiquidSheet`, tablet layouts stop at the rail and two panes of [references/tablet.md](references/tablet.md) (portrait was not checked on a device), `SwipeList` and `ReorderList` compose every row so they suit short lists. The layout of `LiquidSheet` assumes short content.

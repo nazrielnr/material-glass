@@ -252,3 +252,168 @@ fun ProgressCapsule(label: String, progress: () -> Float, backdrop: GlassBackdro
     }
 }
 ```
+
+## Photo viewer
+
+The thumbnail grows into the picture and goes back into it, predictive back included. The viewer is a pushed route: `"photo0"` shows `PhotoViewer`. `ZoomSource` and the shared names are in [motion.md](motion.md), "A card that becomes the screen".
+
+```kotlin
+/** Each thumbnail is a ZoomSource; it and the viewer name the picture "photo". */
+@Composable
+fun PhotoGrid(navigator: Navigator, count: Int, picture: @Composable (Int, Modifier) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        (0 until count).chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { i ->
+                    val id = "photo$i"
+                    ZoomSource(navigator, id, Modifier.weight(1f)) {
+                        picture(
+                            i,
+                            Modifier.fillMaxWidth().aspectRatio(4f / 3f).zoomShared("photo")
+                                .clip(SmoothShape(14.dp))
+                                .clickable { navigator.push(Route(id, from = id)) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One picture on black: pinch or double tap to look closer, pull down to put it back. */
+@Composable
+fun PhotoViewer(picture: @Composable (Modifier) -> Unit, onBack: () -> Unit) {
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
+    var pull by remember { mutableFloatStateOf(0f) }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val backdrop = rememberGlassBackdrop()
+    Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.fillMaxSize().zoomContent().glassBackdrop(backdrop, Color.Black)
+                .graphicsLayer { alpha = 1f - (pull / (size.height * 0.5f)).coerceIn(0f, 0.7f) }
+                .background(Color.Black)
+        )
+        Box(
+            Modifier.fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(onDoubleTap = {
+                        val from = zoom
+                        val to = if (zoom > 1f) 1f else 2.5f
+                        val moved = pan
+                        scope.launch {
+                            animate(0f, 1f) { p, _ ->
+                                zoom = from + (to - from) * p
+                                pan = moved * (1f - p)
+                            }
+                        }
+                    })
+                }
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        do {
+                            val event = awaitPointerEvent()
+                            val scale = event.calculateZoom()
+                            val move = event.calculatePan()
+                            zoom = (zoom * scale).coerceIn(1f, 5f)
+                            if (zoom > 1f) {
+                                val x = size.width * (zoom - 1f) / 2f
+                                val y = size.width * 0.75f * (zoom - 1f) / 2f   // a 4:3 picture
+                                pan = Offset((pan.x + move.x).coerceIn(-x, x), (pan.y + move.y).coerceIn(-y, y))
+                                pull = 0f
+                            } else {
+                                pan = Offset.Zero
+                                pull = (pull + move.y).coerceAtLeast(0f)
+                            }
+                            if (move != Offset.Zero || scale != 1f) {
+                                event.changes.forEach { if (it.positionChanged()) it.consume() }
+                            }
+                        } while (event.changes.any { it.pressed })
+                        if (pull > with(density) { 120.dp.toPx() }) onBack()
+                        else if (pull > 0f) {
+                            val from = pull
+                            scope.launch { animate(from, 0f) { v, _ -> pull = v } }
+                        }
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            picture(
+                Modifier.widthIn(max = 1000.dp).fillMaxWidth().aspectRatio(4f / 3f)
+                    // Before zoomShared, which reads where this layer has put the picture.
+                    .graphicsLayer {
+                        val small = 1f - (pull / (size.height * 4f)).coerceIn(0f, 0.25f)
+                        scaleX = zoom * small
+                        scaleY = zoom * small
+                        translationX = pan.x
+                        translationY = pan.y + pull
+                    }
+                    .zoomShared("photo")
+            )
+        }
+        GlassIconButton(
+            Icons.AutoMirrored.Rounded.ArrowBack, "Back", backdrop,
+            Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).zoomContent(),
+            onClick = onBack
+        )
+    }
+}
+```
+
+## Search screen
+
+```kotlin
+/** Search as a place of its own: the field stays at the top, what it finds scrolls under it. */
+@Composable
+fun SearchScreen(all: List<String>, recent: List<String>, onPick: (String) -> Unit, onBack: () -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    val backdrop = rememberGlassBackdrop()
+    val background = MaterialTheme.colorScheme.background
+    val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val found = all.filter { it.contains(query.trim(), ignoreCase = true) }
+    val inPane = LocalInPane.current
+    // Beside the list it was chosen from, the keyboard waits to be asked for.
+    LaunchedEffect(Unit) { if (query.isEmpty() && !inPane) focus.requestFocus() }
+
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize().glassBackdrop(backdrop, background).imePadding()
+                .statusBarsPadding().navigationBarsPadding()
+                .wrapContentWidth().widthIn(max = PageMax),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 88.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            if (query.isBlank() && recent.isNotEmpty()) item {
+                Row(
+                    Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    recent.take(3).forEach { AssistChip({ query = it }, { Text(it, maxLines = 1) }) }
+                }
+            }
+            if (found.isEmpty()) item {
+                EmptyState(
+                    Icons.Rounded.SearchOff, "Nothing for \"${query.trim()}\"",
+                    "Try a shorter word.", action = "Clear search"
+                ) { query = "" }
+            }
+            items(found.size) { i ->
+                ListRow(found[i], first = i == 0, last = i == found.lastIndex, onClick = { onPick(found[i]) })
+            }
+        }
+        ProgressiveBlurEdge(backdrop, background, Modifier.fillMaxWidth().height(statusBar + 80.dp))
+        Row(
+            Modifier.align(Alignment.TopCenter).statusBarsPadding().widthIn(max = PageMax).fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (!inPane) GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Back", backdrop, onClick = onBack)
+            LiquidSearchField(query, { query = it }, backdrop, Modifier.weight(1f).focusRequester(focus))
+        }
+    }
+}
+```

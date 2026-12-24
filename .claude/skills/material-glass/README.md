@@ -4,6 +4,12 @@ A Claude Code (Agent Skills) skill for Android apps in Jetpack Compose: Material
 
 ## Install
 
+```bash
+npx skills add nazrielnr/material-glass
+```
+
+Or by hand:
+
 Copy this whole folder to one of:
 
 - `~/.claude/skills/material-glass` (all your projects)

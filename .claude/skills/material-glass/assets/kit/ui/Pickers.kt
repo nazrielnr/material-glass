@@ -1,5 +1,6 @@
 package com.materialglass.showcase.ui
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.LocalIndication
@@ -132,7 +133,25 @@ fun WheelPicker(
 
 /** Date picker: an inline month, one tap to choose. */
 @Composable
-fun GlassCalendar(selected: LocalDate, onSelect: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
+fun GlassCalendar(selected: LocalDate, onSelect: (LocalDate) -> Unit, modifier: Modifier = Modifier) =
+    MonthGrid(selected, null, onSelect, modifier)
+
+/**
+ * A span of days: the first tap sets where it starts, the next where it ends. A tap before the
+ * start, or once both are set, begins again. The days between lie on a band.
+ */
+@Composable
+fun GlassRangeCalendar(
+    start: LocalDate,
+    end: LocalDate?,
+    onChange: (LocalDate, LocalDate?) -> Unit,
+    modifier: Modifier = Modifier
+) = MonthGrid(start, end, { day ->
+    if (end == null && day > start) onChange(start, day) else onChange(day, null)
+}, modifier)
+
+@Composable
+private fun MonthGrid(selected: LocalDate, end: LocalDate?, onSelect: (LocalDate) -> Unit, modifier: Modifier) {
     val scheme = MaterialTheme.colorScheme
     var month by remember { mutableStateOf(YearMonth.from(selected)) }
     val locale = Locale.forLanguageTag("id-ID")
@@ -161,10 +180,19 @@ fun GlassCalendar(selected: LocalDate, onSelect: (LocalDate) -> Unit, modifier: 
             Row {
                 repeat(7) { i ->
                     val day = week.getOrElse(i) { 0 }
-                    Box(Modifier.weight(1f).height(40.dp), contentAlignment = Alignment.Center) {
-                        if (day != 0) {
-                            val date = month.atDay(day)
-                            val on = date == selected
+                    val date = if (day != 0) month.atDay(day) else null
+                    val band = scheme.primary.copy(alpha = 0.18f)
+                    Box(
+                        Modifier.weight(1f).height(40.dp).drawBehind {
+                            if (date == null || end == null || date < selected || date > end) return@drawBehind
+                            val from = if (date == selected) size.width / 2 else 0f
+                            val to = if (date == end) size.width / 2 else size.width
+                            drawRect(band, Offset(from, 2.dp.toPx()), Size(to - from, 36.dp.toPx()))
+                        },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (date != null) {
+                            val on = date == selected || date == end
                             val source = remember { MutableInteractionSource() }
                             LensPress(source, grow = 4.dp) {
                                 Box(

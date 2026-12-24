@@ -37,12 +37,13 @@ import com.materialglass.showcase.glass.liquidTouch
  * A rectangle whose corners ease into its sides (a squircle). A plain rounded corner jumps from
  * straight to curved; this one starts bending earlier, over about half as much again as [radius].
  */
-data class SmoothShape(private val radius: Dp) : Shape {
+data class SmoothShape(private val radius: Dp, private val bottom: Dp = radius) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val r = with(density) { radius.toPx() }
         // The length of side each corner takes, and how close its handles sit to the true corner.
-        val p = minOf(r * 1.528f, size.minDimension / 2f)
+        val p = with(density) { minOf(radius.toPx() * 1.528f, size.minDimension / 2f) }
+        val q = with(density) { minOf(bottom.toPx() * 1.528f, size.minDimension / 2f) }
         val k = p * 0.18f
+        val j = q * 0.18f
         val w = size.width
         val h = size.height
         return Outline.Generic(
@@ -50,10 +51,10 @@ data class SmoothShape(private val radius: Dp) : Shape {
                 moveTo(p, 0f)
                 lineTo(w - p, 0f)
                 cubicTo(w - k, 0f, w, k, w, p)
-                lineTo(w, h - p)
-                cubicTo(w, h - k, w - k, h, w - p, h)
-                lineTo(p, h)
-                cubicTo(k, h, 0f, h - k, 0f, h - p)
+                lineTo(w, h - q)
+                cubicTo(w, h - j, w - j, h, w - q, h)
+                lineTo(q, h)
+                cubicTo(j, h, 0f, h - j, 0f, h - q)
                 lineTo(0f, p)
                 cubicTo(0f, k, k, 0f, p, 0f)
                 close()
@@ -67,11 +68,7 @@ data class SmoothShape(private val radius: Dp) : Shape {
 fun softBorder(): BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
 /** Corners of a row in a grouped block: round outside, nearly square where two rows meet. */
-fun listShape(first: Boolean, last: Boolean): Shape {
-    val top = if (first) 22.dp else 6.dp
-    val bottom = if (last) 22.dp else 6.dp
-    return if (top == bottom) SmoothShape(top) else RoundedCornerShape(top, top, bottom, bottom)
-}
+fun listShape(first: Boolean, last: Boolean): Shape = SmoothShape(if (first) 22.dp else 6.dp, if (last) 22.dp else 6.dp)
 
 /** A bordered squircle card. With [onClick] light wells up under the finger. */
 @Composable
@@ -125,9 +122,11 @@ fun ListRow(
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
+    selected: Boolean = false
 ) {
-    SoftCard(modifier.fillMaxWidth(), onClick, listShape(first, last)) {
+    val fill = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer
+    SoftCard(modifier.fillMaxWidth(), onClick, LocalRowShape.current ?: listShape(first, last), fill) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = 14.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

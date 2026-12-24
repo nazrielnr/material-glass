@@ -146,6 +146,12 @@ Open: the whole button, or the whole capsule it sits in, gathers into a round dr
 
 The scrim follows the overlay's own progress. An overlay stays composed until it has finished leaving: keep the call in the tree and flip `visible`.
 
+## Lists that move
+
+- **Swipe row (`SwipeList`).** Corners follow the drag, not a threshold: the pulled row goes from 6 to 22 dp as it opens, so do the corners of the neighbours that face it, and a cancelled swipe takes them all back. A flick or a long drag does not stop at the open position: the row flies past the edge in 180 ms while the round buttons fade, then its height closes in 220 ms. Do the action only after that, so the list never jumps.
+- **Context menu (`LiquidContextMenu`).** The card is drawn twice, in place and lifted in the overlay. The one in place is hidden only after the lifted copy has drawn a frame with a real size; hiding it on the press leaves one empty frame, which reads as a blink.
+- **Reorder (`ReorderList`).** The held row follows the finger and the others slide out of its way; it settles into its slot on release.
+
 ## Small controls
 
 | Control | Motion |

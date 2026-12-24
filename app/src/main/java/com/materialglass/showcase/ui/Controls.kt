@@ -487,3 +487,114 @@ fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/**
+ * Two thumbs for a span. The one nearer the finger is taken and lifts into the lens; they push
+ * against each other rather than cross.
+ */
+@Composable
+fun GlassRangeSlider(
+    value: ClosedFloatingPointRange<Float>,
+    onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    range: ClosedFloatingPointRange<Float> = 0f..1f
+) {
+    val scheme = MaterialTheme.colorScheme
+    val change by rememberUpdatedState(onValueChange)
+    val latest by rememberUpdatedState(value)
+    var held by remember { mutableStateOf(-1) }
+    val span = range.endInclusive - range.start
+    fun share(v: Float) = ((v - range.start) / span).coerceIn(0f, 1f)
+    BoxWithConstraints(
+        modifier.fillMaxWidth().height(44.dp).semantics {
+            contentDescription = "$label, ${value.start.roundToInt()} sampai ${value.endInclusive.roundToInt()}"
+        }
+    ) {
+        val thumbWidth = 38.dp
+        val travel = maxWidth - thumbWidth
+        val travelPx = with(LocalDensity.current) { travel.toPx() }
+        val halfPx = with(LocalDensity.current) { thumbWidth.toPx() / 2f }
+        val lifts = listOf(rememberLift(held == 0), rememberLift(held == 1))
+        val lens = rememberGlassBackdrop()
+        val shares = listOf(share(value.start), share(value.endInclusive))
+        val at = remember { listOf(Animatable(shares[0], 0.001f), Animatable(shares[1], 0.001f)) }
+        for (i in 0..1) LaunchedEffect(shares[i], held) {
+            if (held == i) at[i].snapTo(shares[i])
+            else at[i].animateTo(shares[i], spring(dampingRatio = 0.8f, stiffness = 300f))
+        }
+        fun Density.drop(i: Int): Size {
+            val up = lifts[i]().coerceAtLeast(0f)
+            val stretch = stretchOf(at[i])
+            return Size(
+                thumbWidth.toPx() * (1f + 0.3f * stretch) + 18.dp.toPx() * up,
+                24.dp.toPx() * (1f - 0.1f * stretch) + 16.dp.toPx() * up
+            )
+        }
+        Box(
+            Modifier.matchParentSize().pointerInput(travelPx, range) {
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    var finger = (down.position.x - halfPx) / travelPx
+                    val low = share(latest.start)
+                    val high = share(latest.endInclusive)
+                    val i = if (abs(finger - low) < abs(finger - high) || finger < low) 0 else 1
+                    fun put(f: Float) {
+                        val v = range.start + f.coerceIn(0f, 1f) * span
+                        change(
+                            if (i == 0) minOf(v, latest.endInclusive)..latest.endInclusive
+                            else latest.start..maxOf(v, latest.start)
+                        )
+                    }
+                    held = i
+                    val start = awaitHorizontalTouchSlopOrCancellation(down.id) { c, _ -> c.consume() }
+                    if (start != null) {
+                        finger = (start.position.x - halfPx) / travelPx
+                        put(finger)
+                        horizontalDrag(start.id) {
+                            finger += it.positionChange().x / travelPx
+                            it.consume()
+                            put(finger)
+                        }
+                    } else {
+                        val up = currentEvent.changes.firstOrNull { it.id == down.id }
+                        if (up != null && !up.pressed && !up.isConsumed) put(finger)
+                    }
+                    held = -1
+                }
+            }
+        )
+        Box(Modifier.matchParentSize().lensSource(lens, scheme.surfaceContainer), contentAlignment = Alignment.CenterStart) {
+            val fill = scheme.primary
+            val rest = scheme.outlineVariant.copy(alpha = 0.45f)
+            Box(
+                Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).drawBehind {
+                    drawRect(rest)
+                    val from = thumbWidth.toPx() / 2f + travelPx * at[0].value
+                    val to = thumbWidth.toPx() / 2f + travelPx * at[1].value
+                    drawRect(fill, Offset(from, 0f), Size((to - from).coerceAtLeast(0f), size.height))
+                }
+            )
+        }
+        for (i in 0..1) {
+            LiquidLens(lens, lifts[i], bleed = 24.dp, style = GlassStyle.Lens.copy(refraction = 2.2f, zoom = 1f)) { size ->
+                val (w, h) = drop(i)
+                val x = halfPx + travelPx * at[i].value
+                LensShape(Rect(Offset(x - w / 2f, (size.height - h) / 2f), Size(w, h)))
+            }
+            Box(
+                Modifier
+                    .align(Alignment.CenterStart)
+                    .offset { IntOffset((travelPx * at[i].value).roundToInt(), 0) }
+                    .size(thumbWidth, 24.dp)
+                    .graphicsLayer {
+                        val d = drop(i)
+                        scaleX = d.width / size.width
+                        scaleY = d.height / size.height
+                    }
+                    .fadingShadow(3.dp) { thumbAlpha(lifts[i]()) }
+                    .background(Color.White, CircleShape)
+            )
+        }
+    }
+}

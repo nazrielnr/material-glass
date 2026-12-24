@@ -1,5 +1,8 @@
 package com.materialglass.showcase.screens
 
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.widthIn
+import com.materialglass.showcase.ui.PageMax
 import com.materialglass.showcase.ui.GlassSlider
 import com.materialglass.showcase.ui.SoftButton
 import com.materialglass.showcase.ui.SoftButtonStyle
@@ -101,7 +104,9 @@ fun GlassLab() {
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 84.dp, bottom = 144.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 84.dp, bottom = 144.dp)
+            .wrapContentWidth()
+            .widthIn(max = PageMax),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Demo("Lens: seret kacanya", "AGSL: SDF rounded box, refraksi di bevel, dispersi RGB, zoom.") {
@@ -178,7 +183,9 @@ fun MotionLab(navigator: Navigator) {
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, top = 84.dp, bottom = 144.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 84.dp, bottom = 144.dp)
+            .wrapContentWidth()
+            .widthIn(max = PageMax),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Demo("iOS push (kanan ke kiri)", "Layar lama bergeser 30% dan meredup. Coba gesture back pelan-pelan: predictive back.") {

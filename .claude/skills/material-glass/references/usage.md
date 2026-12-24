@@ -326,8 +326,10 @@ fun GlassPage(
     title: String,
     onBack: () -> Unit,
     modal: Boolean = false,
+    subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val inPane = LocalInPane.current
     val backdrop = rememberGlassBackdrop()
     val overlays = remember { OverlayHost() }
     val background = MaterialTheme.colorScheme.background
@@ -342,7 +344,9 @@ fun GlassPage(
     val collapse = with(density) { (TitleTop + tall / 2 - BarMiddle).toPx() }.roundToInt()
     val scroll = rememberScrollState()
     SettleTitle(scroll, collapse)
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // A wide window keeps the page a readable column; the back button and title line up with it.
+        val side = max(20.dp, (maxWidth - PageMax) / 2)
         Column(
             Modifier
                 .fillMaxSize()
@@ -353,11 +357,21 @@ fun GlassPage(
                 .verticalScroll(scroll)
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = TitleTop, bottom = 64.dp),
+                .padding(start = side, end = side, top = TitleTop, bottom = 64.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             // The title's room. The title itself is drawn above the blur, and follows the scroll.
-            Spacer(Modifier.height(tall))
+            Column {
+                Spacer(Modifier.height(tall))
+                if (subtitle != null) {
+                    Text(
+                        subtitle,
+                        Modifier.zoomContent(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             CompositionLocalProvider(LocalOverlayHost provides overlays) { content() }
         }
         ProgressiveBlurEdge(backdrop, background, Modifier.zoomContent().fillMaxWidth().height(statusBar + 80.dp))
@@ -368,10 +382,10 @@ fun GlassPage(
             fromTop = false
         )
         Row(
-            Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
+            Modifier.statusBarsPadding().padding(horizontal = side - 4.dp, vertical = 8.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            GlassIconButton(
+            if (!inPane) GlassIconButton(
                 if (modal) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
                 if (modal) "Close" else "Back",
                 backdrop,
@@ -383,14 +397,14 @@ fun GlassPage(
             title,
             Modifier
                 .statusBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = TitleTop)
+                .padding(start = side, end = side, top = TitleTop)
                 // Before zoomShared, which reads where this layer has put the title.
                 .graphicsLayer {
                     val f = (scroll.value / collapse.toFloat()).coerceIn(0f, 1f)
                     // Sideways first, so it has cleared the back button before it is level with it.
                     val aside = 1f - (1f - f) * (1f - f) * (1f - f)
                     transformOrigin = TransformOrigin(0f, 0.5f)
-                    translationX = TitleAside.toPx() * aside
+                    translationX = if (inPane) 0f else TitleAside.toPx() * aside
                     translationY = -minOf(scroll.value, collapse).toFloat()
                     scaleX = lerp(1f, small, f)
                     scaleY = scaleX
@@ -427,6 +441,91 @@ fun ExtrasUsage(backdrop: GlassBackdrop, listening: Boolean) {
     // The light on all four screen edges, for an assistant of your own. The pop-up draws its own.
     val shown by animateFloatAsState(if (listening) 1f else 0f, label = "glow")
     if (listening || shown > 0f) EnergyScreenGlow(VoiceState.Speaking, { shown })
+}
+```
+
+## Lists, states and small parts
+
+What each does is in [components.md](components.md). The kit's own few strings (screen reader names, the empty chart) are Indonesian: translate them for the app.
+
+```kotlin
+@Composable
+fun ListActions(names: List<String>, onDelete: (String) -> Unit) {
+    var removed by remember { mutableStateOf<String?>(null) }
+    SwipeList(
+        names,
+        key = { it },
+        actions = { name ->
+            listOf(RowAction("Delete", Icons.Rounded.Delete, Color(0xFFEF4444)) {
+                removed = name
+                onDelete(name)          // take it out of the list, or the row comes back
+            })
+        }
+    ) { name ->
+        // The list gives the row its corners, so first and last are not read here.
+        ListRow(name, first = false, last = false, leading = { Avatar(name) })
+    }
+    LiquidToast(removed != null, "$removed deleted", { removed = null }, "Undo") { removed = null }
+}
+
+/** Needs an OverlayHost, as a menu does. */
+@Composable
+fun HeldCard(onShare: () -> Unit, onOpen: () -> Unit) {
+    LiquidContextMenu(
+        menu = { close -> LiquidMenuItem("Share", Icons.Rounded.Share) { close(); onShare() } },
+        onClick = onOpen
+    ) {
+        SoftCard { Text("Order #1042", Modifier.padding(16.dp)) }
+    }
+}
+
+@Composable
+fun SortableSteps() {
+    var order by remember { mutableStateOf(listOf("Wash", "Dry", "Iron")) }
+    ReorderList(order, { from, to -> order = order.toMutableList().apply { add(to, removeAt(from)) } }) { step, handle ->
+        SoftCard {
+            Row(Modifier.padding(24.dp)) {
+                Text(step, Modifier.weight(1f))
+                handle()
+            }
+        }
+    }
+}
+
+@Composable
+fun PickersAndCodes() {
+    var code by remember { mutableStateOf("") }
+    OtpField(code, { code = it }, error = code.length == 6 && code != "123456")
+    var price by remember { mutableStateOf(20f..70f) }
+    GlassRangeSlider(price, { price = it }, "Price", range = 0f..100f)
+    var from by remember { mutableStateOf(LocalDate.now()) }
+    var to by remember { mutableStateOf<LocalDate?>(null) }
+    GlassRangeCalendar(from, to, { start, end -> from = start; to = end })
+}
+
+@Composable
+fun FeedStates(loading: Boolean, failed: Boolean, orders: List<String>, onRetry: () -> Unit, onNew: () -> Unit) {
+    when {
+        loading -> GroupedList { repeat(3) { SkeletonRow(it == 0, it == 2) } }
+        failed -> EmptyState(
+            Icons.Rounded.Inbox, "Orders did not load", "Check the connection, then try again.",
+            action = "Try again", error = true, onAction = onRetry
+        )
+        orders.isEmpty() -> EmptyState(
+            Icons.Rounded.Inbox, "No orders yet", "Orders you make appear here.",
+            action = "New order", onAction = onNew
+        )
+    }
+}
+
+@Composable
+fun PeopleAndNumbers() {
+    Avatar("Rani Puspita", online = true)
+    AvatarStack(listOf("Sinta Maharani", "Dimas Aji", "Lia Kusuma", "Yoga Pratama", "Nadia Sari"))
+    SeriesChart(listOf(18f, 24f, 15f), listOf("Mon", "Tue", "Wed"), "kg")
+    SeriesChart(listOf(310f, 420f, 380f), listOf("Jul", "Aug", "Sep"), "orders", line = true)
+    Text("Empty says so", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SeriesChart(emptyList(), emptyList(), "kg")
 }
 ```
 

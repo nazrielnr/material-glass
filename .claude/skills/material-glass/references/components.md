@@ -34,9 +34,21 @@ Keep the Material component's job, colours, semantics and press behaviour; give 
 | Chips | M3 chips with `shape = CircleShape`, `border = softBorder()` | M3 |
 | Switch | `GlassSwitch` | ui |
 | Checkbox, radio button | `SelectMark` in a `ListRow`, or a trailing check for one-of-many | ui |
-| Slider | `GlassSlider` (`steps` as in Material). A range slider has no kit form: use M3 `RangeSlider`. | ui |
+| Slider | `GlassSlider` (`steps` as in Material) | ui |
+| Range slider | `GlassRangeSlider`: the thumb nearest the finger lifts into the lens; they stop at each other | ui |
 | (small counts) | `Stepper` | ui |
 | Date picker / time picker | `GlassCalendar` / `WheelPicker` | ui |
+| Date range picker | `GlassRangeCalendar`: first tap starts, next ends, a band joins them | ui |
+| Swipe actions on a row | `SwipeList(items, key, actions) { ListRow(…) }`: a grouped list of its own. The pulled row rounds off and the rows it parts from round off where they meet it; a flick or a long drag does the last action (put the destructive one last, offer undo in a `LiquidToast`): the row flies out, the list closes and the corners settle to the new first and last. The action must remove the item, or the row returns. For short lists, it composes every row | ui |
+| Context menu (press and hold) | `LiquidContextMenu(menu, onClick) { card }`: the card lifts, the page blurs, the menu grows from its edge; needs an `OverlayHost` | glass |
+| Reorderable list | `ReorderList(items, onMove)`: rows of 72 dp, dragged by the handle it gives; for short lists, it composes every row | ui |
+| Code input (OTP) | `OtpField`: one field behind the boxes, shakes on `error` | ui |
+| Avatar, avatar group | `Avatar`, `AvatarStack` | ui |
+| Bar or line chart | `SeriesChart(values, labels, unit, line = )`: one series; touch or drag reads a step | ui |
+| Empty and error state | `EmptyState(icon, title, text, action = , error = )` in the place of the list | ui |
+| Loading skeleton | `Skeleton`, `SkeletonRow`: the size of what is coming, only where the layout is known | ui |
+| Photo viewer | recipe: each thumbnail in a `ZoomSource`, both sides `zoomShared("photo")`, on the page pinch, double tap and pull down to close. Code in [recipes.md](recipes.md), "Photo viewer" | motion |
+| Search screen | recipe: `LiquidSearchField` floating over the results, recent searches as chips while it is empty, `EmptyState` naming the query when nothing matches. Code in [recipes.md](recipes.md), "Search screen" | glass |
 | Text field, secure field | `FormField` rows in a `GroupedList`; put the error text under the group | ui |
 | Single field with floating label, unit, helper | `LabeledField` | ui |
 | Input bar (chat composer) | `SoftInputBar`, or `ExpressiveInputBar` for the Material 3 `TextField` | ui |
@@ -46,6 +58,8 @@ One call of every component is in [usage.md](usage.md). Ready code for the compo
 Assistant and generative AI pieces (prompt bar, voice pop-up, voice panel, glowing buttons) have their own kit in `energy/`: see [energy.md](energy.md).
 
 ## One bar for all places
+
+From 600 dp of window width the bar becomes a rail, and from 840 dp a list stands beside what it opens: [tablet.md](tablet.md).
 
 One `LiquidTabBar` (or rail, or sidebar) for the app, a sibling of the place being shown. The places hold no bar of their own.
 

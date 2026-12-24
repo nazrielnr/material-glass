@@ -50,6 +50,10 @@ import com.materialglass.showcase.glass.menuAnchor
 import com.materialglass.showcase.ui.ExpressiveInputBar
 import com.materialglass.showcase.ui.FormField
 import com.materialglass.showcase.ui.GlassCalendar
+import com.materialglass.showcase.ui.GlassRangeCalendar
+import com.materialglass.showcase.ui.GlassRangeSlider
+import com.materialglass.showcase.ui.OtpField
+import kotlin.math.roundToInt
 import com.materialglass.showcase.ui.GlassSlider
 import com.materialglass.showcase.ui.GlassSwitch
 import com.materialglass.showcase.ui.GroupedList
@@ -107,6 +111,11 @@ fun SelectionPage(onBack: () -> Unit) = GlassPage("Selection", onBack) {
         GlassSlider(value, { value = it }, "Slider halus")
         GlassSlider(stepped, { stepped = it }, "Slider bertahap", steps = 4)
     }
+    Demo("Range slider", "Dua thumb; yang terdekat dengan jari yang terambil.") {
+        var span by remember { mutableStateOf(20f..70f) }
+        Text("Rp${span.start.roundToInt()} rb sampai Rp${span.endInclusive.roundToInt()} rb")
+        GlassRangeSlider(span, { span = it }, "Rentang harga", range = 0f..100f)
+    }
     Demo("Stepper") {
         var count by remember { mutableIntStateOf(2) }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -145,6 +154,11 @@ fun SelectionPage(onBack: () -> Unit) = GlassPage("Selection", onBack) {
     Demo("Date picker", "Kalender langsung di kartu.") {
         var date by remember { mutableStateOf(LocalDate.now()) }
         GlassCalendar(date, { date = it })
+    }
+    Demo("Rentang tanggal", "Ketuk tanggal mulai, lalu tanggal selesai.") {
+        var from by remember { mutableStateOf(LocalDate.now()) }
+        var to by remember { mutableStateOf<LocalDate?>(LocalDate.now().plusDays(4)) }
+        GlassRangeCalendar(from, to, { start, end -> from = start; to = end })
     }
     Demo("Time picker", "Roda gulir.") {
         var hour by remember { mutableIntStateOf(9) }
@@ -185,6 +199,13 @@ private fun Column(title: String, rule: String, content: @Composable () -> Unit)
 
 @Composable
 fun InputsPage(onBack: () -> Unit) = GlassPage("Text inputs", onBack) {
+    Demo("Kode OTP", "Satu isian di balik enam kotak. Coba 123456 untuk yang benar.") {
+        var code by remember { mutableStateOf("") }
+        val wrong = code.length == 6 && code != "123456"
+        OtpField(code, { code = it }, error = wrong)
+        if (wrong) Text("Kode salah, periksa lagi.", color = MaterialTheme.colorScheme.error)
+        if (code == "123456") Text("Kode benar.", color = MaterialTheme.colorScheme.primary)
+    }
     Column("Text field", "Baris form berkelompok: nama di kiri, isian di kanan.") {
         var name by remember { mutableStateOf("") }
         var email by remember { mutableStateOf("") }

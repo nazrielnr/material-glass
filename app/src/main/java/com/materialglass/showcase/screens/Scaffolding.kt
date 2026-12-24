@@ -54,6 +54,10 @@ import com.materialglass.showcase.glass.glassBackdrop
 import com.materialglass.showcase.glass.rememberGlassBackdrop
 import com.materialglass.showcase.motion.zoomContent
 import com.materialglass.showcase.motion.zoomShared
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.materialglass.showcase.ui.LocalInPane
+import com.materialglass.showcase.ui.PageMax
+import androidx.compose.ui.unit.max
 
 /** Where the large title rests, under the status bar, and where the middle of the bar is. */
 private val TitleTop = 72.dp
@@ -72,8 +76,10 @@ fun GlassPage(
     title: String,
     onBack: () -> Unit,
     modal: Boolean = false,
+    subtitle: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val inPane = LocalInPane.current
     val backdrop = rememberGlassBackdrop()
     val overlays = remember { OverlayHost() }
     val background = MaterialTheme.colorScheme.background
@@ -88,7 +94,9 @@ fun GlassPage(
     val collapse = with(density) { (TitleTop + tall / 2 - BarMiddle).toPx() }.roundToInt()
     val scroll = rememberScrollState()
     SettleTitle(scroll, collapse)
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // A wide window keeps the page a readable column; the back button and title line up with it.
+        val side = max(20.dp, (maxWidth - PageMax) / 2)
         Column(
             Modifier
                 .fillMaxSize()
@@ -99,11 +107,22 @@ fun GlassPage(
                 .verticalScroll(scroll)
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = TitleTop, bottom = 64.dp),
+                .padding(start = side, end = side, top = TitleTop, bottom = 64.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             // The title's room. The title itself is drawn above the blur, and follows the scroll.
-            Spacer(Modifier.height(tall))
+            Column {
+                Spacer(Modifier.height(tall))
+                // Scrolls away under the bar; only the title travels.
+                if (subtitle != null) {
+                    Text(
+                        subtitle,
+                        Modifier.zoomContent(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             CompositionLocalProvider(LocalOverlayHost provides overlays) { content() }
         }
         ProgressiveBlurEdge(backdrop, background, Modifier.zoomContent().fillMaxWidth().height(statusBar + 80.dp))
@@ -114,10 +133,10 @@ fun GlassPage(
             fromTop = false
         )
         Row(
-            Modifier.statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth(),
+            Modifier.statusBarsPadding().padding(horizontal = side - 4.dp, vertical = 8.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            GlassIconButton(
+            if (!inPane) GlassIconButton(
                 if (modal) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
                 if (modal) "Tutup" else "Kembali",
                 backdrop,
@@ -129,14 +148,14 @@ fun GlassPage(
             title,
             Modifier
                 .statusBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = TitleTop)
+                .padding(start = side, end = side, top = TitleTop)
                 // Before zoomShared, which reads where this layer has put the title.
                 .graphicsLayer {
                     val f = (scroll.value / collapse.toFloat()).coerceIn(0f, 1f)
                     // Sideways first, so it has cleared the back button before it is level with it.
                     val aside = 1f - (1f - f) * (1f - f) * (1f - f)
                     transformOrigin = TransformOrigin(0f, 0.5f)
-                    translationX = TitleAside.toPx() * aside
+                    translationX = if (inPane) 0f else TitleAside.toPx() * aside
                     translationY = -minOf(scroll.value, collapse).toFloat()
                     scaleX = lerp(1f, small, f)
                     scaleY = scaleX
