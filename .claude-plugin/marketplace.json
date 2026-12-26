@@ -1,0 +1,24 @@
+{
+  "name": "nazrielnr",
+  "description": "Agent skills by Nazriel Nur Rifky",
+  "owner": {
+    "name": "Nazriel Nur Rifky",
+    "url": "https://github.com/nazrielnr"
+  },
+  "plugins": [
+    {
+      "name": "material-glass",
+      "source": "./",
+      "description": "Material 3 components in Apple-style Liquid Glass for Jetpack Compose, as an Agent Skill with a showcase app",
+      "category": "design",
+      "keywords": [
+        "agent-skills",
+        "android",
+        "jetpack-compose",
+        "kotlin",
+        "liquid-glass",
+        "material3"
+      ]
+    }
+  ]
+}
