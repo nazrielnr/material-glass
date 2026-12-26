@@ -22,6 +22,13 @@
 npx skills add nazrielnr/material-glass
 ```
 
+In Claude Code you can also install it as a plugin:
+
+```text
+/plugin marketplace add nazrielnr/material-glass
+/plugin install material-glass@nazrielnr
+```
+
 Then ask your agent, for example:
 
 > Use material-glass to build the home screen.
