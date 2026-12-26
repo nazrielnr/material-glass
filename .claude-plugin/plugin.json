@@ -1,0 +1,24 @@
+{
+  "name": "material-glass",
+  "displayName": "Material Glass",
+  "description": "Material 3 components in Apple-style Liquid Glass for Jetpack Compose, as an Agent Skill with a showcase app",
+  "author": {
+    "name": "Nazriel Nur Rifky",
+    "url": "https://github.com/nazrielnr"
+  },
+  "homepage": "https://github.com/nazrielnr/material-glass",
+  "repository": "https://github.com/nazrielnr/material-glass",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agent-skills",
+    "android",
+    "jetpack-compose",
+    "kotlin",
+    "liquid-glass",
+    "material3",
+    "claude-code"
+  ],
+  "skills": [
+    "./.claude/skills/material-glass"
+  ]
+}
